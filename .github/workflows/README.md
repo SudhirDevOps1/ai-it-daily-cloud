@@ -19,7 +19,7 @@ Go to: **Repository Settings → Secrets and variables → Actions → New repos
 | :--- | :--- | :--- |
 | `STOAT_WEBHOOK_URL` | For live backup sends | Stoat webhook URL for JSON message delivery |
 | `STOAT_BOT_TOKEN` | Optional (future) | Enables direct PDF upload to Autumn CDN (`https://cdn.stoatusercontent.com/attachments`) |
-| `GDRIVE_FOLDER_ID` | Optional | Drive folder ID (`1FGn0AeYMg0xcTT1Q-nDNk8CzgON5pdcC`) |
+| `GDRIVE_FOLDER_ID` | Optional | Drive folder ID (`<YOUR_GOOGLE_DRIVE_FOLDER_ID>`) |
 
 > Never hardcode any webhook URL, token, or credential in workflow files or scripts.
 
