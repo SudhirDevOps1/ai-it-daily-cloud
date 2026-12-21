@@ -6,9 +6,26 @@
   <title>AI &amp; IT DAILY — Twice-Daily Tech, AI, Bihar &amp; Career PDF Newspaper</title>
   <meta name="description" content="Read AI &amp; IT DAILY by Sudhir Kumar — twice-daily (09:00 AM &amp; 09:00 PM IST), fact-checked Hindi &amp; English A4 PDF newspaper covering Global Tech, AI, India, Bihar Special, Verified Jobs, GitHub &amp; Cybersecurity." />
   <meta name="author" content="Sudhir Kumar" />
-  <meta name="theme-color" content="#070d19" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#070d19" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" id="dynamic-theme-color" content="#070d19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI &amp; IT DAILY" />
+  <meta name="application-name" content="AI &amp; IT DAILY" />
+  <meta name="msapplication-TileColor" content="#070d19" />
+  <meta name="msapplication-config" content="./browserconfig.xml" />
   <link rel="canonical" href="https://sudhirdevops1.github.io/ai-it-daily-cloud/" />
+  <link rel="preconnect" href="https://drive.google.com" crossorigin />
+  <link rel="dns-prefetch" href="https://drive.google.com" />
+  <link rel="icon" href="./favicon.ico" sizes="48x48" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./site.webmanifest" />
 
   <!-- Open Graph / Social Share -->
   <meta property="og:type" content="website" />
@@ -29,6 +46,7 @@
   <meta name="twitter:title" content="AI &amp; IT DAILY — Twice-Daily Hindi &amp; English Tech PDF Newspaper" />
   <meta name="twitter:description" content="Read daily fact-checked Global Tech, AI, India, Bihar Special &amp; Career PDF editions online — 09:00 AM &amp; 09:00 PM IST." />
   <meta name="twitter:image" content="https://sudhirdevops1.github.io/ai-it-daily-cloud/og-image.png" />
+  <meta name="twitter:image:alt" content="AI &amp; IT DAILY — Twice-Daily Hindi &amp; English Tech PDF Newspaper" />
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -37,7 +55,7 @@
     "@type": "NewsMediaOrganization",
     "name": "AI & IT DAILY",
     "url": "https://sudhirdevops1.github.io/ai-it-daily-cloud/",
-    "logo": "https://sudhirdevops1.github.io/ai-it-daily-cloud/og-image.png",
+    "logo": "https://sudhirdevops1.github.io/ai-it-daily-cloud/icon-512.png",
     "founder": {
       "@type": "Person",
       "name": "Sudhir Kumar",
@@ -518,13 +536,27 @@
       padding: 24px 16px;
       font-size: 0.85rem;
     }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    ::selection { background: rgba(59, 130, 246, 0.35); color: #ffffff; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+    html[data-theme="light"] { color-scheme: light; }
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 2px solid var(--bg); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    .theme-btn[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
   <nav class="topbar" aria-label="Primary Navigation">
     <div class="topbar-inner">
       <div class="brand-mini">
-        <img src="./favicon.svg" alt="AI &amp; IT DAILY Logo" />
+        <img src="./brand-icon.png" alt="AI &amp; IT DAILY Brand Icon" style="border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.35);" />
         <span>AI &amp; IT DAILY</span>
       </div>
       <div class="nav-links">
@@ -536,7 +568,8 @@
       <div class="topbar-right">
         <span id="ist-clock" style="color:var(--text-soft);font-weight:600;">IST Clock...</span>
         <span class="live-pill"><span class="live-dot"></span> Cloud Live</span>
-        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">☀️ Light</button>
+        <button class="theme-btn" id="install-btn" type="button" hidden aria-label="Install app"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Install</button>
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Light</button>
       </div>
     </div>
   </nav>
@@ -548,9 +581,9 @@
       Twice-daily, fact-checked <strong>Hindi &amp; English A4 PDF Newspaper</strong> published at <strong>09:00 AM</strong> &amp; <strong>09:00 PM IST</strong> by <strong>Sudhir Kumar</strong> — built for Indian students, BCA learners, developers &amp; job seekers.
     </p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="#reader">📰 Read Today's PDF Online</a>
-      <a class="btn btn-secondary" id="drive-folder-cta" href="https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID" target="_blank" rel="noopener">📂 Open Full Drive Archive</a>
-      <a class="btn btn-secondary" href="https://github.com/SudhirDevOps1/ai-it-daily-cloud" target="_blank" rel="noopener">⚙️ GitHub Repo</a>
+      <a class="btn btn-primary" href="#reader"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>Read Today's PDF Online</a>
+      <a class="btn btn-secondary" id="drive-folder-cta" href="https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Open Full Drive Archive</a>
+      <a class="btn btn-secondary" href="https://github.com/SudhirDevOps1/ai-it-daily-cloud" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px;"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>GitHub Repo</a>
     </div>
   </header>
 
@@ -603,8 +636,8 @@
           <div class="panel-header">
             <h3 id="viewer-title">Live Newspaper Preview</h3>
             <div class="viewer-tabs">
-              <button class="pill-btn active" id="tab-pdf" type="button">📄 Inline PDF Reader</button>
-              <button class="pill-btn" id="tab-folder" type="button">📂 Live Drive Folder</button>
+              <button class="pill-btn active" id="tab-pdf" type="button">Inline PDF Reader</button>
+              <button class="pill-btn" id="tab-folder" type="button">Live Drive Folder</button>
             </div>
           </div>
           <div class="viewer-frame-wrap">
@@ -618,6 +651,7 @@
           <div class="viewer-footer">
             <span id="viewer-hint">Tip: If Drive asks to sign in, set folder access to <strong>Anyone with the link &rarr; Viewer</strong>.</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" id="viewer-fullscreen-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Fullscreen</button>
               <a class="btn btn-secondary btn-sm" id="viewer-open-btn" href="#" target="_blank" rel="noopener">↗ Open in Drive</a>
               <a class="btn btn-primary btn-sm" id="viewer-download-btn" href="#" target="_blank" rel="noopener">⬇ Download PDF</a>
             </div>
@@ -899,6 +933,66 @@
         document.getElementById('edition-list').innerHTML =
           '<p style="color:var(--muted);font-size:0.86rem;margin:8px;">Could not load editions.json. Use the Live Drive Folder tab.</p>';
       });
+
+    // Browser polish: sync theme-color meta, Fullscreen PDF, PWA install & Service Worker
+    (function enhanceBrowserExperience() {
+      const metaColor = document.getElementById('dynamic-theme-color');
+      const syncMetaTheme = () => {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        if (metaColor) metaColor.setAttribute('content', isLight ? '#f4f7fb' : '#070d19');
+      };
+      syncMetaTheme();
+      const observer = new MutationObserver(syncMetaTheme);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      const fsBtn = document.getElementById('viewer-fullscreen-btn');
+      const wrap = document.querySelector('.viewer-frame-wrap');
+      if (fsBtn && wrap) {
+        fsBtn.addEventListener('click', () => {
+          const el = wrap.requestFullscreen ? wrap : document.getElementById('pdf-iframe');
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+          } else if (el && el.requestFullscreen) {
+            el.requestFullscreen().catch(() => {});
+          }
+        });
+      }
+
+      // Keyboard shortcut: press "t" outside inputs to toggle Dark/Light mode
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === 't' || e.key === 'T') {
+          const btn = document.getElementById('theme-toggle');
+          if (btn) btn.click();
+        }
+      });
+
+      // PWA Install Prompt
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('install-btn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.hidden = false;
+      });
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        });
+      }
+
+      // Register lightweight Service Worker for fast repeat loads & offline shell
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
   </script>
 </body>
 </html>
