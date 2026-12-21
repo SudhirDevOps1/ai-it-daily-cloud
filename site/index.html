@@ -550,6 +550,59 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
+
+    .diagram-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .diagram-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .diagram-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .diagram-card a { display: block; text-decoration: none; color: inherit; }
+    .diagram-card img { width: 100%; height: auto; display: block; background: #070d19; }
+    .diagram-cap {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+    .diagram-cap strong { color: var(--text); }
+    .viewer-frame-wrap { position: relative; }
+    .viewer-empty {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      background: var(--bg-elev);
+      color: var(--text-soft);
+      gap: 12px;
+    }
+    .viewer-empty.show { display: flex; }
+    .viewer-empty h4 { margin: 0; font-size: 1.08rem; color: var(--text); }
+    .viewer-empty p { margin: 0; max-width: 460px; font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+    .viewer-empty code {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+    }
   </style>
 </head>
 <body>
@@ -582,7 +635,7 @@
     </p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#reader"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>Read Today's PDF Online</a>
-      <a class="btn btn-secondary" id="drive-folder-cta" href="https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Open Full Drive Archive</a>
+      <a class="btn btn-secondary" id="drive-folder-cta" href="#reader"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Open Full Drive Archive</a>
       <a class="btn btn-secondary" href="https://github.com/SudhirDevOps1/ai-it-daily-cloud" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px;"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>GitHub Repo</a>
     </div>
   </header>
@@ -647,6 +700,12 @@
               allow="autoplay; fullscreen"
               loading="lazy"
             ></iframe>
+            <div class="viewer-empty" id="viewer-empty">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <h4>Zero-Secret Cloud Mode Active</h4>
+              <p>No private Drive Folder IDs or credentials are stored in this public repository. Add <code>DRIVE_FOLDER_ID</code> in <strong>GitHub Settings &rarr; Environments &rarr; github-pages</strong> and re-run <strong>Deploy GitHub Pages</strong> to connect your live PDF archive automatically.</p>
+              <a class="btn btn-primary btn-sm" href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/docs/SECRETS_AND_ENV_SETUP.md" target="_blank" rel="noopener">Open GitHub Env Setup Guide</a>
+            </div>
           </div>
           <div class="viewer-footer">
             <span id="viewer-hint">Tip: If Drive asks to sign in, set folder access to <strong>Anyone with the link &rarr; Viewer</strong>.</span>
@@ -687,6 +746,26 @@
           <h3>Stoat + GitHub Pages</h3>
           <p>Delivers formatted links to your Stoat channel and displays all editions in this dark-mode web portal.</p>
         </div>
+      </div>
+      <div class="diagram-grid">
+        <figure class="diagram-card" style="margin:0;">
+          <a href="./images/ecosystem-architecture.png" target="_blank" rel="noopener">
+            <img src="./images/ecosystem-architecture.png" alt="AI and IT DAILY 100% Cloud Ecosystem Architecture Diagram" loading="lazy" />
+            <figcaption class="diagram-cap">
+              <span><strong>Cloud Ecosystem Architecture</strong> &mdash; Gemini, Drive, GAS, Stoat &amp; Pages</span>
+              <span class="badge badge-blue">Full View</span>
+            </figcaption>
+          </a>
+        </figure>
+        <figure class="diagram-card" style="margin:0;">
+          <a href="./images/secrets-security-flow.png" target="_blank" rel="noopener">
+            <img src="./images/secrets-security-flow.png" alt="Zero-Secret DevSecOps Cloud Security Flow Diagram" loading="lazy" />
+            <figcaption class="diagram-cap">
+              <span><strong>Zero-Secret Security Flow</strong> &mdash; GitHub Env &amp; GAS PropertiesService</span>
+              <span class="badge badge-gold">Full View</span>
+            </figcaption>
+          </a>
+        </figure>
       </div>
     </section>
 
@@ -734,10 +813,13 @@
     // 1. Dark Mode Default + Toggle
     const root = document.documentElement;
     const themeBtn = document.getElementById('theme-toggle');
+    const ICON_SUN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const ICON_MOON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+    const ICON_DOC = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
     function applyTheme(theme) {
       root.setAttribute('data-theme', theme);
       localStorage.setItem('ai_it_daily_theme', theme);
-      themeBtn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+      themeBtn.innerHTML = theme === 'dark' ? (ICON_SUN + 'Light') : (ICON_MOON + 'Dark');
     }
     const savedTheme = localStorage.getItem('ai_it_daily_theme') || 'dark';
     applyTheme(savedTheme);
@@ -791,8 +873,8 @@
 
     // 3. Stoat Preview Tabs
     const previews = {
-      morning: `📰 AI & IT DAILY\nMorning Edition | 21 Dec 2026 | 09:00 AM IST\nToday's technology newspaper is ready in Hindi & English!\n🌍 Global Tech | 🤖 AI | 🇮🇳 India | 📍 Bihar | 💻 Developer News | 🎯 Jobs\n🇮🇳 Hindi PDF: https://drive.google.com/file/d/<HINDI_FILE_ID>/view?usp=sharing\n🇬🇧 English PDF: https://drive.google.com/file/d/<ENGLISH_FILE_ID>/view?usp=sharing`,
-      night: `📰 AI & IT DAILY\nNight Edition | 21 Dec 2026 | 09:00 PM IST\nToday's evening technology intelligence report is ready in Hindi & English!\nFresh research, AI developments, Bihar updates, verified opportunities & developer news.\n🇮🇳 Hindi PDF: https://drive.google.com/file/d/<HINDI_FILE_ID>/view?usp=sharing\n🇬🇧 English PDF: https://drive.google.com/file/d/<ENGLISH_FILE_ID>/view?usp=sharing`
+      morning: `[AI & IT DAILY]\nMorning Edition | 21 Dec 2026 | 09:00 AM IST\nToday's technology newspaper is ready in Hindi & English.\nGlobal Tech | AI Intelligence | India IT | Bihar Special | Developers | Verified Jobs\n[HI] Hindi PDF:   https://drive.google.com/file/d/<HINDI_FILE_ID>/view?usp=sharing\n[EN] English PDF: https://drive.google.com/file/d/<ENGLISH_FILE_ID>/view?usp=sharing`,
+      night: `[AI & IT DAILY]\nNight Edition | 21 Dec 2026 | 09:00 PM IST\nToday's evening technology intelligence report is ready in Hindi & English.\nFresh research, AI developments, Bihar updates, verified opportunities & developer news.\n[HI] Hindi PDF:   https://drive.google.com/file/d/<HINDI_FILE_ID>/view?usp=sharing\n[EN] English PDF: https://drive.google.com/file/d/<ENGLISH_FILE_ID>/view?usp=sharing`
     };
     const btnM = document.getElementById('btn-morning');
     const btnN = document.getElementById('btn-night');
@@ -805,20 +887,29 @@
     btnN.addEventListener('click', () => showStoatPreview('night'));
     showStoatPreview('morning');
 
-    // 4. Editions Loader & Inline PDF Viewer
-    let manifestData = null;
+    // 4. Runtime Config (GitHub Env) + Editions Loader & Inline PDF Viewer
+    let siteConfig = { drive_folder_id: '', drive_folder_url: '', configured: false };
+    let manifestData = { editions: [] };
     let currentFilter = 'all';
     let activePdf = null;
 
     const iframe = document.getElementById('pdf-iframe');
+    const emptyEl = document.getElementById('viewer-empty');
     const viewerTitle = document.getElementById('viewer-title');
     const openBtn = document.getElementById('viewer-open-btn');
     const dlBtn = document.getElementById('viewer-download-btn');
     const tabPdf = document.getElementById('tab-pdf');
     const tabFolder = document.getElementById('tab-folder');
 
+    function showEmptyState(show) {
+      if (!emptyEl) return;
+      emptyEl.classList.toggle('show', show);
+      iframe.style.visibility = show ? 'hidden' : 'visible';
+    }
+
     function setViewerPdf(pdfObj, titleLabel) {
       activePdf = { pdfObj, titleLabel };
+      showEmptyState(false);
       tabPdf.classList.add('active');
       tabFolder.classList.remove('active');
       viewerTitle.textContent = titleLabel;
@@ -828,33 +919,50 @@
     }
 
     function setViewerFolder() {
-      if (!manifestData) return;
+      const folderId = siteConfig.drive_folder_id || (manifestData && manifestData.drive_folder_id) || '';
+      const folderUrl = siteConfig.drive_folder_url || (folderId ? `https://drive.google.com/drive/folders/${folderId}` : '');
       tabFolder.classList.add('active');
       tabPdf.classList.remove('active');
+      if (!folderId) {
+        viewerTitle.textContent = 'Live Google Drive Folder (Env Not Set)';
+        showEmptyState(true);
+        openBtn.href = 'https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/docs/SECRETS_AND_ENV_SETUP.md';
+        dlBtn.href = openBtn.href;
+        return;
+      }
+      showEmptyState(false);
       viewerTitle.textContent = 'Live Google Drive Folder Archive';
-      iframe.src = `https://drive.google.com/embeddedfolderview?id=${manifestData.drive_folder_id}#list`;
-      openBtn.href = manifestData.drive_folder_url;
-      dlBtn.href = manifestData.drive_folder_url;
+      iframe.src = `https://drive.google.com/embeddedfolderview?id=${folderId}#list`;
+      openBtn.href = folderUrl;
+      dlBtn.href = folderUrl;
     }
 
     tabPdf.addEventListener('click', () => {
-      if (activePdf) setViewerPdf(activePdf.pdfObj, activePdf.titleLabel);
+      if (activePdf) {
+        setViewerPdf(activePdf.pdfObj, activePdf.titleLabel);
+      } else {
+        setViewerFolder();
+      }
     });
     tabFolder.addEventListener('click', setViewerFolder);
 
     function renderEditions() {
       const listEl = document.getElementById('edition-list');
       const countEl = document.getElementById('edition-count');
-      if (!manifestData || !Array.isArray(manifestData.editions)) return;
+      const editions = (manifestData && Array.isArray(manifestData.editions)) ? manifestData.editions : [];
 
-      const filtered = manifestData.editions.filter(
+      const filtered = editions.filter(
         ed => currentFilter === 'all' || ed.edition === currentFilter
       );
       countEl.textContent = `${filtered.length} Edition${filtered.length === 1 ? '' : 's'}`;
       listEl.innerHTML = '';
 
       if (filtered.length === 0) {
-        listEl.innerHTML = '<p style="color:var(--muted);font-size:0.86rem;margin:8px;">No editions match this filter yet. Check the Live Drive Folder tab.</p>';
+        const configured = Boolean(siteConfig.drive_folder_id);
+        listEl.innerHTML = configured
+          ? '<p style="color:var(--muted);font-size:0.86rem;margin:8px;line-height:1.5;">Showing live files directly from your connected Google Drive archive on the right. Run <strong>Update Website Edition Archive</strong> in GitHub Actions to pin featured daily cards here.</p>'
+          : '<p style="color:var(--muted);font-size:0.86rem;margin:8px;line-height:1.5;">Zero credentials are stored in git. Set <code>DRIVE_FOLDER_ID</code> in GitHub Environment <strong>github-pages</strong> to connect your live archive.</p>';
+        if (!activePdf) setViewerFolder();
         return;
       }
 
@@ -884,8 +992,8 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'btn btn-primary btn-sm';
-          const icon = key === 'hindi' ? '🇮🇳' : key === 'english' ? '🇬🇧' : '📰';
-          btn.textContent = `${icon} Read ${pdf.label}`;
+          const tag = key === 'hindi' ? 'HI' : key === 'english' ? 'EN' : 'PDF';
+          btn.innerHTML = `${ICON_DOC}[${tag}] Read ${pdf.label}`;
           btn.addEventListener('click', () => {
             document.querySelectorAll('.ed-item').forEach(el => el.classList.remove('active-ed'));
             card.classList.add('active-ed');
@@ -920,19 +1028,56 @@
       });
     });
 
-    fetch('./editions.json')
-      .then(res => res.json())
-      .then(data => {
-        manifestData = data;
-        if (data.drive_folder_url) {
-          document.getElementById('drive-folder-cta').href = data.drive_folder_url;
+    Promise.all([
+      fetch('./config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      fetch('./editions.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : { editions: [] }).catch(() => ({ editions: [] }))
+    ]).then(([cfg, edData]) => {
+      siteConfig = Object.assign(siteConfig, cfg || {});
+      manifestData = edData || { editions: [] };
+
+      const driveCta = document.getElementById('drive-folder-cta');
+      if (siteConfig.drive_folder_url && driveCta) {
+        driveCta.href = siteConfig.drive_folder_url;
+        driveCta.target = '_blank';
+        driveCta.rel = 'noopener';
+      }
+
+      // If GitHub Env specifies latest PDF IDs directly and editions.json is empty, show them automatically
+      if ((!manifestData.editions || manifestData.editions.length === 0) && (siteConfig.latest_hindi_pdf_id || siteConfig.latest_english_pdf_id)) {
+        const pdfs = {};
+        if (siteConfig.latest_hindi_pdf_id) {
+          const id = siteConfig.latest_hindi_pdf_id;
+          pdfs.hindi = {
+            label: 'Hindi PDF',
+            drive_id: id,
+            view_url: `https://drive.google.com/file/d/${id}/view?usp=sharing`,
+            preview_url: `https://drive.google.com/file/d/${id}/preview`,
+            download_url: `https://drive.google.com/uc?export=download&id=${id}`
+          };
         }
-        renderEditions();
-      })
-      .catch(() => {
-        document.getElementById('edition-list').innerHTML =
-          '<p style="color:var(--muted);font-size:0.86rem;margin:8px;">Could not load editions.json. Use the Live Drive Folder tab.</p>';
-      });
+        if (siteConfig.latest_english_pdf_id) {
+          const id = siteConfig.latest_english_pdf_id;
+          pdfs.english = {
+            label: 'English PDF',
+            drive_id: id,
+            view_url: `https://drive.google.com/file/d/${id}/view?usp=sharing`,
+            preview_url: `https://drive.google.com/file/d/${id}/preview`,
+            download_url: `https://drive.google.com/uc?export=download&id=${id}`
+          };
+        }
+        manifestData.editions = [{
+          id: 'latest-env-edition',
+          display_date: 'Latest Cloud Edition',
+          edition: 'Morning',
+          time_ist: 'IST',
+          lead_headline: 'Latest AI & IT DAILY PDF Edition (Loaded via GitHub Env)',
+          highlights: ['Dual-language Hindi & English A4 PDF', 'Zero hardcoded credentials in public repo'],
+          pdfs
+        }];
+      }
+
+      renderEditions();
+    });
 
     // Browser polish: sync theme-color meta, Fullscreen PDF, PWA install & Service Worker
     (function enhanceBrowserExperience() {

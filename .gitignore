@@ -24,3 +24,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Build-time injected config (never commit)
+site/config.json
+_site/

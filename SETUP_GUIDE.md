@@ -6,7 +6,7 @@ Gemini Cloud Schedules subah ~09:00 AM aur raat ~09:00 PM IST par PDFs Drive fol
 ---
 
 ## Step 1: Google Apps Script Project Open Karo
-1. Browser mein [script.google.com](https://script.google.com) open karo (usi Google account se login raho jisme Drive folder `YOUR_GOOGLE_DRIVE_FOLDER_ID` hai).
+1. Browser mein [script.google.com](https://script.google.com) open karo (usi Google account se login raho jisme Drive folder `<YOUR_GOOGLE_DRIVE_FOLDER_ID>` hai).
 2. **New project** par click karo.
 3. Upar project ka naam change karke rakho: `AI & IT DAILY - Stoat Delivery`.
 
@@ -56,7 +56,7 @@ Gemini Cloud Schedules subah ~09:00 AM aur raat ~09:00 PM IST par PDFs Drive fol
 ---
 
 ## Drive Folder Sharing Setting (Important Note)
-Folder URL: `https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID`
+Folder URL: `https://drive.google.com/drive/folders/<YOUR_GOOGLE_DRIVE_FOLDER_ID>`
 
 - **Private / Restricted (Sirf aapke liye):**  
   Agar Stoat channel sirf aap khud use karte hain, to folder ko **Restricted** hi rakho. Aap apne Google account se links seedhe open kar paoge.

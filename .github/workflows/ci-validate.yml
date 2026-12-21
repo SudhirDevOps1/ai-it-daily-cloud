@@ -48,7 +48,7 @@ jobs:
           node -e "const fs = require('fs'), vm = require('vm'); new vm.Script(fs.readFileSync('Code.gs', 'utf8')); console.log('Code.gs syntax OK');"
           node -e "JSON.parse(require('fs').readFileSync('appsscript.json', 'utf8')); console.log('appsscript.json valid JSON');"
 
-      - name: Scan tracked files for leaked secrets
+      - name: Scan tracked files for leaked secrets & hardcoded Drive folder IDs
         run: |
           python - <<'PY'
           import re, subprocess, sys
@@ -60,10 +60,13 @@ jobs:
               re.compile(r"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b"),
               re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
               re.compile(r"(X-Bot-Token|X-Session-Token)\s*[:=]\s*['\"][A-Za-z0-9._-]{16,}['\"]", re.I),
+              re.compile(r"drive\.google\.com/drive/folders/(?!YOUR_|EXAMPLE|<)[A-Za-z0-9_-]{20,}", re.I),
           ]
 
           found = False
           for path in files:
+              if path.endswith((".png", ".ico", ".jpg", ".jpeg", ".webp")):
+                  continue
               try:
                   with open(path, "r", encoding="utf-8", errors="ignore") as f:
                       text = f.read()
@@ -72,14 +75,16 @@ jobs:
               for idx, line in enumerate(text.splitlines(), start=1):
                   for pat in patterns:
                       if pat.search(line):
-                          print(f"SECRET MATCH in {path}:{idx}")
+                          print(f"SECRET/ID MATCH in {path}:{idx}")
                           found = True
 
           if found:
               sys.exit(1)
-          print("Secret hygiene check passed: 0 real secrets found.")
+          print("Secret & Drive ID hygiene check passed: 0 hardcoded credentials found.")
           PY
 
-      - name: Verify GitHub Pages entry file
+      - name: Verify GitHub Pages entry file & manifest
         run: |
           test -s site/index.html && echo "site/index.html verified"
+          node -e "JSON.parse(require('fs').readFileSync('site/site.webmanifest', 'utf8')); console.log('site.webmanifest valid JSON');"
+          node -e "JSON.parse(require('fs').readFileSync('site/editions.json', 'utf8')); console.log('editions.json valid JSON');"

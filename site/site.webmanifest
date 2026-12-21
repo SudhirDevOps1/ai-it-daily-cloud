@@ -46,10 +46,10 @@
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Google Drive Archive",
-      "short_name": "Archive",
-      "description": "Browse all Hindi & English PDF editions on Drive",
-      "url": "https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID",
+      "name": "Cloud Architecture",
+      "short_name": "Cloud Flow",
+      "description": "Inspect the 100% cloud zero-secret publishing ecosystem",
+      "url": "./#architecture",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
