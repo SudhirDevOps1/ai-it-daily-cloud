@@ -50,6 +50,7 @@ const CONFIG = Object.freeze({
   MORNING_TRIGGER_HOUR: 9,
   NIGHT_TRIGGER_HOUR: 21,
   TRIGGER_MINUTE: 20,
+  CATCHUP_MINUTE: 45, // Safety catch-up if dual PDFs finish slightly after :20
 });
 
 // Matches: AI_IT_DAILY_2026-12-21_Morning_Hindi.pdf
@@ -242,6 +243,23 @@ function setupTriggers() {
     .everyDays(1)
     .atHour(CONFIG.NIGHT_TRIGGER_HOUR)
     .nearMinute(CONFIG.TRIGGER_MINUTE)
+    .inTimezone(CONFIG.TIMEZONE)
+    .create();
+
+  // Safety catch-up triggers (~09:45 AM & ~09:45 PM IST) — safe due to POSTED_FILE_IDS dedup
+  ScriptApp.newTrigger('checkAndPublishMorning')
+    .timeBased()
+    .everyDays(1)
+    .atHour(CONFIG.MORNING_TRIGGER_HOUR)
+    .nearMinute(CONFIG.CATCHUP_MINUTE)
+    .inTimezone(CONFIG.TIMEZONE)
+    .create();
+
+  ScriptApp.newTrigger('checkAndPublishNight')
+    .timeBased()
+    .everyDays(1)
+    .atHour(CONFIG.NIGHT_TRIGGER_HOUR)
+    .nearMinute(CONFIG.CATCHUP_MINUTE)
     .inTimezone(CONFIG.TIMEZONE)
     .create();
 
