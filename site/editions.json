@@ -1,0 +1,32 @@
+{
+  "drive_folder_id": "1FGn0AeYMg0xcTT1Q-nDNk8CzgON5pdcC",
+  "drive_folder_url": "https://drive.google.com/drive/folders/1FGn0AeYMg0xcTT1Q-nDNk8CzgON5pdcC",
+  "updated_at_ist": "2026-12-21T19:15:00+05:30",
+  "editions": [
+    {
+      "id": "2026-12-21-morning",
+      "date": "2026-12-21",
+      "display_date": "21 December 2026",
+      "edition": "Morning",
+      "time_ist": "09:00 AM IST",
+      "pages": 12,
+      "lead_headline": "US Senate Unanimously Passes Bipartisan AI Chip Export Control Bills Amid Nvidia Scrutiny",
+      "highlights": [
+        "India launches Semicon 2.0 Design Pillar (₹1,27,500 Cr outlay) & unveils 10 homegrown chips",
+        "Anthropic blocks LLM pretraining research on next Opus; OpenAI pauses EIM1 experiment",
+        "Bihar Special: BSEIDC 264 AE/JE form opens today; BPSC AEDO 935 posts deadline Dec 31",
+        "Urgent Node.js 26.15.1 security patch (CVE-2026-143945, CVSS 9.8) & verified India fresher roles"
+      ],
+      "pdfs": {
+        "combined": {
+          "label": "Hinglish + English Edition",
+          "filename": "AI_IT_DAILY_2026-12-21_Morning.pdf",
+          "drive_id": "1a9RAUmW3Y9Xazm3726nE-Rd03wxlXKDg",
+          "view_url": "https://drive.google.com/file/d/1a9RAUmW3Y9Xazm3726nE-Rd03wxlXKDg/view?usp=drivesdk",
+          "preview_url": "https://drive.google.com/file/d/1a9RAUmW3Y9Xazm3726nE-Rd03wxlXKDg/preview",
+          "download_url": "https://drive.google.com/uc?export=download&id=1a9RAUmW3Y9Xazm3726nE-Rd03wxlXKDg"
+        }
+      }
+    }
+  ]
+}

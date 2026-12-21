@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sudhirdevops1.github.io/ai-it-daily-cloud/sitemap.xml

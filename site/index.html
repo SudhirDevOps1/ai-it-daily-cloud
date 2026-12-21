@@ -1,25 +1,92 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI &amp; IT DAILY — Twice-Daily Tech, AI, Bihar &amp; Career Newspaper</title>
-  <meta name="description" content="AI &amp; IT DAILY by Sudhir Kumar — 100% cloud-automated twice-daily Hindi &amp; English technology newspaper for Indian students, BCA learners, developers, and job seekers." />
+  <title>AI &amp; IT DAILY — Twice-Daily Tech, AI, Bihar &amp; Career PDF Newspaper</title>
+  <meta name="description" content="Read AI &amp; IT DAILY by Sudhir Kumar — twice-daily (09:00 AM &amp; 09:00 PM IST), fact-checked Hindi &amp; English A4 PDF newspaper covering Global Tech, AI, India, Bihar Special, Verified Jobs, GitHub &amp; Cybersecurity." />
+  <meta name="author" content="Sudhir Kumar" />
+  <meta name="theme-color" content="#070d19" />
+  <link rel="canonical" href="https://sudhirdevops1.github.io/ai-it-daily-cloud/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+  <!-- Open Graph / Social Share -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AI &amp; IT DAILY" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:url" content="https://sudhirdevops1.github.io/ai-it-daily-cloud/" />
+  <meta property="og:title" content="AI &amp; IT DAILY — Twice-Daily Hindi &amp; English Tech PDF Newspaper" />
+  <meta property="og:description" content="Fact-checked Global Tech, AI Models, India IT, Bihar Special Coverage, Verified BCA/Fresher Jobs, Open Source &amp; Cybersecurity — published daily at 09:00 AM &amp; 09:00 PM IST." />
+  <meta property="og:image" content="https://sudhirdevops1.github.io/ai-it-daily-cloud/og-image.png" />
+  <meta property="og:image:secure_url" content="https://sudhirdevops1.github.io/ai-it-daily-cloud/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AI &amp; IT DAILY Newspaper by Sudhir Kumar — Twice-Daily Hindi and English PDF Editions" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI &amp; IT DAILY — Twice-Daily Hindi &amp; English Tech PDF Newspaper" />
+  <meta name="twitter:description" content="Read daily fact-checked Global Tech, AI, India, Bihar Special &amp; Career PDF editions online — 09:00 AM &amp; 09:00 PM IST." />
+  <meta name="twitter:image" content="https://sudhirdevops1.github.io/ai-it-daily-cloud/og-image.png" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "NewsMediaOrganization",
+    "name": "AI & IT DAILY",
+    "url": "https://sudhirdevops1.github.io/ai-it-daily-cloud/",
+    "logo": "https://sudhirdevops1.github.io/ai-it-daily-cloud/og-image.png",
+    "founder": {
+      "@type": "Person",
+      "name": "Sudhir Kumar",
+      "sameAs": "https://github.com/SudhirDevOps1"
+    },
+    "description": "Twice-daily fact-checked Hindi and English technology, AI, India, Bihar Special, and career intelligence PDF newspaper."
+  }
+  </script>
+
   <style>
     :root {
-      --navy: #0f2342;
-      --navy-2: #16335e;
-      --blue: #2563eb;
-      --sky: #eff6ff;
-      --paper: #f8fafc;
-      --white: #ffffff;
-      --border: #cbd5e1;
-      --text: #1e293b;
+      /* Dark Mode Default */
+      --bg: #070d19;
+      --bg-elev: #0d1629;
+      --card: #111c33;
+      --card-hover: #162442;
+      --border: #1f3050;
+      --border-strong: #2e4570;
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --code-bg: #09101f;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --border: #d5dfec;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-soft: #334155;
       --muted: #475569;
-      --amber: #b45309;
-      --amber-bg: #fffbeb;
-      --green: #047857;
-      --green-bg: #ecfdf5;
+      --accent: #1d4ed8;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --gold: #b45309;
+      --gold-soft: rgba(180, 83, 9, 0.1);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.1);
+      --shadow: 0 10px 26px rgba(15, 35, 66, 0.08);
+      --code-bg: #0f172a;
     }
 
     * { box-sizing: border-box; }
@@ -27,73 +94,127 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--paper);
+      background: var(--bg);
       color: var(--text);
       line-height: 1.6;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Status Bar */
     .topbar {
-      background: var(--navy);
-      color: #e2e8f0;
-      font-size: 0.85rem;
-      padding: 8px 16px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 13, 25, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    html[data-theme="light"] .topbar {
+      background: rgba(255, 255, 255, 0.9);
     }
     .topbar-inner {
-      max-width: 1080px;
+      max-width: 1140px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .brand-mini img { width: 24px; height: 24px; border-radius: 5px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--text-soft);
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+    .nav-links a:hover { color: var(--accent); text-decoration: none; }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .live-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      padding: 2px 10px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      padding: 3px 10px;
       border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.78rem;
+      font-weight: 700;
+      font-size: 0.76rem;
+      border: 1px solid rgba(16, 185, 129, 0.3);
     }
     .live-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #10b981;
-      display: inline-block;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
     }
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
 
+    /* Hero Masthead */
     header.masthead {
-      background: var(--white);
-      border-bottom: 3px solid var(--navy);
-      padding: 28px 16px 22px;
+      background: radial-gradient(circle at top center, rgba(59, 130, 246, 0.16), transparent 60%), var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 38px 16px 32px;
       text-align: center;
     }
     .kicker {
-      font-size: 0.78rem;
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--blue);
-      margin-bottom: 6px;
+      letter-spacing: 0.12em;
+      margin-bottom: 12px;
     }
     h1.brand {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      font-size: clamp(2.4rem, 6vw, 4rem);
       margin: 0;
-      color: var(--navy);
       letter-spacing: 0.02em;
-      line-height: 1.08;
+      line-height: 1.05;
     }
     .tagline {
-      max-width: 680px;
-      margin: 10px auto 16px;
-      color: var(--muted);
-      font-size: 0.98rem;
+      max-width: 740px;
+      margin: 12px auto 20px;
+      color: var(--text-soft);
+      font-size: 1rem;
     }
     .cta-row {
       display: flex;
@@ -104,69 +225,71 @@
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 7px;
       padding: 10px 18px;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 0.92rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
       text-decoration: none;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--navy); color: #fff; }
-    .btn-primary:hover { background: var(--navy-2); }
-    .btn-outline { background: var(--white); color: var(--navy); border-color: var(--navy); }
-    .btn-outline:hover { background: var(--sky); }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { background: var(--card); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--accent); background: var(--card-hover); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 6px; }
 
+    /* Container & Metrics */
     .container {
-      max-width: 1080px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 24px 16px 56px;
+      padding: 28px 16px 64px;
     }
-
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
-      margin-bottom: 28px;
+      margin-bottom: 34px;
     }
     .kpi-card {
-      background: var(--white);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid var(--navy);
-      border-radius: 6px;
-      padding: 14px 16px;
+      border-top: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
     }
     .kpi-val {
       font-family: Georgia, serif;
       font-size: 1.35rem;
       font-weight: 700;
-      color: var(--navy);
+      color: var(--text);
     }
     .kpi-label {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
-    section { margin-bottom: 34px; }
+    section { margin-bottom: 42px; }
     .sec-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      border-bottom: 2px solid var(--navy);
-      padding-bottom: 6px;
-      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border-strong);
+      padding-bottom: 8px;
+      margin-bottom: 18px;
       gap: 8px;
     }
     .sec-head h2 {
       font-family: Georgia, serif;
-      font-size: 1.4rem;
+      font-size: 1.5rem;
       margin: 0;
-      color: var(--navy);
     }
     .sec-sub {
       font-size: 0.85rem;
@@ -174,162 +297,260 @@
       font-weight: 600;
     }
 
+    /* Live PDF Reader & Latest Edition */
+    .reader-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .reader-layout { grid-template-columns: 1fr; }
+    }
+    .edition-panel, .viewer-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elev);
+    }
+    .panel-header h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-blue { background: var(--accent-soft); color: var(--accent); }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); }
+    .badge-green { background: var(--emerald-soft); color: var(--emerald); }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      background: transparent;
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .edition-list {
+      max-height: 620px;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ed-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--bg-elev);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .ed-item.active-ed {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .ed-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ed-headline {
+      font-family: Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      line-height: 1.35;
+    }
+    .ed-highlights {
+      margin: 0 0 10px;
+      padding-left: 16px;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+    .ed-highlights li { margin-bottom: 4px; }
+    .ed-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Embedded Viewer */
+    .viewer-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .viewer-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 640px;
+      background: #050912;
+    }
+    .viewer-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .viewer-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--bg-elev);
+    }
+
+    /* Grids */
     .pipeline {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 14px;
     }
     .pipe-step {
-      background: var(--white);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      position: relative;
+      border-radius: 10px;
+      padding: 16px 18px;
     }
     .step-num {
       display: inline-block;
-      background: var(--navy);
-      color: #fff;
-      font-size: 0.74rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.73rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 4px;
       margin-bottom: 8px;
-      letter-spacing: 0.04em;
     }
-    .pipe-step h3 {
-      margin: 0 0 6px;
-      font-size: 1rem;
-      color: var(--navy);
-    }
-    .pipe-step p {
-      margin: 0;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
+    .pipe-step h3 { margin: 0 0 6px; font-size: 1rem; }
+    .pipe-step p { margin: 0; font-size: 0.87rem; color: var(--text-soft); }
 
     .section-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 12px;
     }
-    .ed-card {
-      background: var(--white);
+    .sec-card {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--blue);
-      border-radius: 6px;
-      padding: 12px 14px;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 13px 15px;
     }
-    .ed-card.bihar { border-left-color: var(--green); background: var(--green-bg); }
-    .ed-card.career { border-left-color: var(--amber); background: var(--amber-bg); }
-    .ed-card h3 {
-      margin: 0 0 4px;
-      font-size: 0.96rem;
-      color: var(--navy);
-    }
-    .ed-card p {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--text);
-    }
+    .sec-card.bihar { border-left-color: var(--emerald); }
+    .sec-card.career { border-left-color: var(--gold); }
+    .sec-card h3 { margin: 0 0 4px; font-size: 0.96rem; }
+    .sec-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); }
 
     .preview-box {
-      background: #111827;
-      color: #f3f4f6;
-      border-radius: 10px;
+      background: var(--code-bg);
+      color: #f1f5f9;
+      border-radius: 12px;
       padding: 18px 20px;
-      border: 1px solid #374151;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
     }
-    .preview-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      background: #1f2937;
-      color: #cbd5e1;
-      border: 1px solid #374151;
-      padding: 6px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.85rem;
-    }
-    .tab-btn.active {
-      background: var(--blue);
-      color: #fff;
-      border-color: var(--blue);
-    }
+    .preview-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     pre.stoat-msg {
       margin: 0;
       white-space: pre-wrap;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.88rem;
       line-height: 1.55;
-      color: #e5e7eb;
+      color: #e2e8f0;
     }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-    }
-    .panel {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px 18px;
-    }
-    .panel h3 {
-      margin: 0 0 10px;
-      font-size: 1.05rem;
-      color: var(--navy);
-    }
-    .panel ul, .panel ol {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 0.9rem;
-    }
-    .panel li { margin-bottom: 6px; }
     code {
-      background: #f1f5f9;
-      padding: 2px 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 1px 5px;
       border-radius: 4px;
-      font-size: 0.85em;
-      color: var(--navy);
+      font-size: 0.86em;
     }
 
     footer {
-      background: var(--navy);
-      color: #cbd5e1;
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      color: var(--muted);
       text-align: center;
-      padding: 20px 16px;
+      padding: 24px 16px;
       font-size: 0.85rem;
     }
-    footer a { color: #93c5fd; }
   </style>
 </head>
 <body>
-  <div class="topbar">
+  <nav class="topbar" aria-label="Primary Navigation">
     <div class="topbar-inner">
-      <div><strong>AI &amp; IT DAILY</strong> &bull; Publisher: Sudhir Kumar &bull; Asia/Kolkata (IST)</div>
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <span id="ist-clock">IST Clock loading...</span>
-        <span class="live-pill"><span class="live-dot"></span> 100% Cloud Automated</span>
+      <div class="brand-mini">
+        <img src="./favicon.svg" alt="AI &amp; IT DAILY Logo" />
+        <span>AI &amp; IT DAILY</span>
+      </div>
+      <div class="nav-links">
+        <a href="#reader">Read PDF</a>
+        <a href="#architecture">Cloud Flow</a>
+        <a href="#sections">10 Sections</a>
+        <a href="#preview">Stoat Preview</a>
+      </div>
+      <div class="topbar-right">
+        <span id="ist-clock" style="color:var(--text-soft);font-weight:600;">IST Clock...</span>
+        <span class="live-pill"><span class="live-dot"></span> Cloud Live</span>
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">☀️ Light</button>
       </div>
     </div>
-  </div>
+  </nav>
 
   <header class="masthead">
-    <div class="kicker">Independent Technology, AI, Bihar &amp; Career Intelligence</div>
+    <div class="kicker">Independent Tech, AI, Bihar Special &amp; Career Journalism</div>
     <h1 class="brand">AI &amp; IT DAILY</h1>
     <p class="tagline">
-      Twice-daily, fact-checked, dual-language (<strong>Hindi/Hinglish + English</strong>) A4 PDF newspaper built for Indian students, BCA learners, developers, and job seekers — running 100% in the cloud with zero local cron.
+      Twice-daily, fact-checked <strong>Hindi &amp; English A4 PDF Newspaper</strong> published at <strong>09:00 AM</strong> &amp; <strong>09:00 PM IST</strong> by <strong>Sudhir Kumar</strong> — built for Indian students, BCA learners, developers &amp; job seekers.
     </p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com/SudhirDevOps1/ai-it-daily-cloud" target="_blank" rel="noopener">View GitHub Repository</a>
-      <a class="btn btn-outline" href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/SETUP_GUIDE.md" target="_blank" rel="noopener">5-Minute Setup Guide</a>
-      <a class="btn btn-outline" href="#preview">Stoat Preview</a>
+      <a class="btn btn-primary" href="#reader">📰 Read Today's PDF Online</a>
+      <a class="btn btn-secondary" id="drive-folder-cta" href="https://drive.google.com/drive/folders/1FGn0AeYMg0xcTT1Q-nDNk8CzgON5pdcC" target="_blank" rel="noopener">📂 Open Full Drive Archive</a>
+      <a class="btn btn-secondary" href="https://github.com/SudhirDevOps1/ai-it-daily-cloud" target="_blank" rel="noopener">⚙️ GitHub Repo</a>
     </div>
   </header>
 
@@ -341,165 +562,156 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-val">Hindi + English</div>
-        <div class="kpi-label">2 Separate A4 PDFs Every Run</div>
+        <div class="kpi-label">Dual-Language A4 PDFs</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-val">10 Editorial Pages</div>
-        <div class="kpi-label">Global, AI, India, Bihar, Jobs &amp; Code</div>
+        <div class="kpi-val">10 Editorial Sections</div>
+        <div class="kpi-label">Global, AI, India, Bihar &amp; Jobs</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-val" id="next-edition">Calculating...</div>
-        <div class="kpi-label">Next Scheduled Edition (IST)</div>
+        <div class="kpi-label">Countdown to Next IST Edition</div>
       </div>
     </div>
 
+    <!-- LIVE PDF READER & DAILY ARCHIVE -->
+    <section id="reader">
+      <div class="sec-head">
+        <h2>Daily PDF Reader &amp; Live Archive</h2>
+        <span class="sec-sub">Read PDFs directly here or download from Google Drive</span>
+      </div>
+
+      <div class="reader-layout">
+        <!-- Left: Editions List -->
+        <div class="edition-panel">
+          <div class="panel-header">
+            <h3>Published Editions</h3>
+            <span class="badge badge-blue" id="edition-count">Loading...</span>
+          </div>
+          <div class="filter-bar">
+            <button class="pill-btn active" type="button" data-filter="all">All</button>
+            <button class="pill-btn" type="button" data-filter="Morning">Morning (9 AM)</button>
+            <button class="pill-btn" type="button" data-filter="Night">Night (9 PM)</button>
+          </div>
+          <div class="edition-list" id="edition-list">
+            <p style="color:var(--muted);font-size:0.88rem;margin:8px;">Loading latest editions...</p>
+          </div>
+        </div>
+
+        <!-- Right: Embedded PDF Viewer + Live Drive Folder Tab -->
+        <div class="viewer-panel">
+          <div class="panel-header">
+            <h3 id="viewer-title">Live Newspaper Preview</h3>
+            <div class="viewer-tabs">
+              <button class="pill-btn active" id="tab-pdf" type="button">📄 Inline PDF Reader</button>
+              <button class="pill-btn" id="tab-folder" type="button">📂 Live Drive Folder</button>
+            </div>
+          </div>
+          <div class="viewer-frame-wrap">
+            <iframe
+              id="pdf-iframe"
+              title="AI &amp; IT DAILY PDF Reader"
+              allow="autoplay; fullscreen"
+              loading="lazy"
+            ></iframe>
+          </div>
+          <div class="viewer-footer">
+            <span id="viewer-hint">Tip: If Drive asks to sign in, set folder access to <strong>Anyone with the link &rarr; Viewer</strong>.</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn btn-secondary btn-sm" id="viewer-open-btn" href="#" target="_blank" rel="noopener">↗ Open in Drive</a>
+              <a class="btn btn-primary btn-sm" id="viewer-download-btn" href="#" target="_blank" rel="noopener">⬇ Download PDF</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOUD ARCHITECTURE -->
     <section id="architecture">
       <div class="sec-head">
-        <h2>100% Cloud Architecture (Zero Local Cron)</h2>
-        <span class="sec-sub">No PC or phone needed to stay online</span>
+        <h2>100% Cloud Automation Pipeline</h2>
+        <span class="sec-sub">Zero local cron &bull; Zero hardcoded secrets</span>
       </div>
       <div class="pipeline">
         <div class="pipe-step">
-          <span class="step-num">STEP 1 &bull; ~09:00 AM / PM IST</span>
+          <span class="step-num">1 &bull; ~09:00 AM / PM IST</span>
           <h3>Gemini Cloud Schedules</h3>
-          <p>Runs fresh live web research, cross-checks primary sources, and builds both Hindi &amp; English A4 PDF newspapers.</p>
+          <p>Runs fresh live web research, verifies primary sources, and compiles both Hindi &amp; English A4 PDF newspapers.</p>
         </div>
         <div class="pipe-step">
-          <span class="step-num">STEP 2 &bull; AUTO ARCHIVE</span>
+          <span class="step-num">2 &bull; AUTO STORAGE</span>
           <h3>Google Drive Folder</h3>
-          <p>Saves <code>AI_IT_DAILY_YYYY-MM-DD_Morning_Hindi.pdf</code> and <code>_English.pdf</code> directly into your Drive folder.</p>
+          <p>Archives every edition directly in Drive so both this live website and Stoat always serve the newest PDFs.</p>
         </div>
         <div class="pipe-step">
-          <span class="step-num">STEP 3 &bull; ~09:20 &amp; 09:45 IST</span>
-          <h3>Google Apps Script (Code.gs)</h3>
-          <p>Scans Drive for new PDFs, prevents duplicate posts via <code>POSTED_FILE_IDS</code>, and retries transient errors safely.</p>
+          <span class="step-num">3 &bull; ~09:20 &amp; 09:45 IST</span>
+          <h3>Google Apps Script</h3>
+          <p>Watches Drive with <code>POSTED_FILE_IDS</code> deduplication, safety catch-up triggers, and automatic retry backoff.</p>
         </div>
         <div class="pipe-step">
-          <span class="step-num">STEP 4 &bull; INSTANT DELIVERY</span>
-          <h3>Stoat Channel Webhook</h3>
-          <p>Posts one clean announcement per edition with both clickable Hindi &amp; English Google Drive PDF links.</p>
+          <span class="step-num">4 &bull; MULTI-CHANNEL</span>
+          <h3>Stoat + GitHub Pages</h3>
+          <p>Delivers formatted links to your Stoat channel and displays all editions in this dark-mode web portal.</p>
         </div>
       </div>
     </section>
 
+    <!-- 10 SECTIONS -->
     <section id="sections">
       <div class="sec-head">
-        <h2>Mandatory 10-Section Newspaper Structure</h2>
-        <span class="sec-sub">Fact-checked &bull; Zero fake jobs or fabricated links</span>
+        <h2>Mandatory 10-Section Editorial Structure</h2>
+        <span class="sec-sub">Cross-checked primary sources &bull; Zero fake job links</span>
       </div>
       <div class="section-grid">
-        <div class="ed-card">
-          <h3>1. Front Page</h3>
-          <p>Masthead, IST date/edition, top 5–10 headlines, breaking story, verified key stats, and daily overview.</p>
-        </div>
-        <div class="ed-card">
-          <h3>2. Global Technology</h3>
-          <p>USA, China, Europe, UK, Japan &amp; South Korea — semiconductors, regulations, funding, and big tech.</p>
-        </div>
-        <div class="ed-card">
-          <h3>3. AI Intelligence</h3>
-          <p>New models (all 8 fields: capabilities, license, hardware, use cases), agents, MCP, benchmarks, and safety.</p>
-        </div>
-        <div class="ed-card">
-          <h3>4. India Technology</h3>
-          <p>TCS, Infosys, Wipro, HCLTech, Indian AI startups, Semicon mission, Digital India, and data centres.</p>
-        </div>
-        <div class="ed-card bihar">
-          <h3>5. Bihar Special Coverage</h3>
-          <p>Strictly separated Bihar news: IT parks, Patna tech ecosystem, BEU/universities, scholarships, BPSC/BSEIDC exams &amp; BSDM.</p>
-        </div>
-        <div class="ed-card">
-          <h3>6. Jobs &amp; Career Radar</h3>
-          <p>Verified India &amp; remote fresher/BCA openings with official links, eligibility, skills, mode, and deadlines.</p>
-        </div>
-        <div class="ed-card">
-          <h3>7. Developers &amp; Open Source</h3>
-          <p>Java, Python, JS/TS, React, Node.js, Cloud/DevOps updates + 3–5 license-verified GitHub repositories.</p>
-        </div>
-        <div class="ed-card">
-          <h3>8. Cybersecurity &amp; Learning</h3>
-          <p>Important CVEs with official mitigations (zero exploits), plus FREE/paid courses, NPTEL, GSoC, and hackathons.</p>
-        </div>
-        <div class="ed-card career">
-          <h3>9. Career Intelligence</h3>
-          <p>Actionable <strong>"What Should Sudhir Focus On?"</strong> plan: 1 skill, 1 Java DSA exercise, 1 project, 1 free resource, 1 career move.</p>
-        </div>
-        <div class="ed-card">
-          <h3>10. Daily Knowledge</h3>
-          <p>One concept explained simply, practical code example, developer tip, tomorrow's watchlist, and upcoming deadlines.</p>
-        </div>
+        <div class="sec-card"><h3>1. Front Page</h3><p>Masthead, IST date, top 5–10 headlines, breaking story, verified key stats &amp; daily summary.</p></div>
+        <div class="sec-card"><h3>2. Global Technology</h3><p>USA, China, Europe, UK, Japan &amp; South Korea — chips, regulations, startups &amp; big tech.</p></div>
+        <div class="sec-card"><h3>3. AI Intelligence</h3><p>New models (all 8 fields: capabilities, license, hardware, use cases), agents, MCP &amp; safety.</p></div>
+        <div class="sec-card"><h3>4. India Technology</h3><p>TCS, Infosys, Wipro, HCLTech, Indian AI startups, Semicon mission, Digital India &amp; data centres.</p></div>
+        <div class="sec-card bihar"><h3>5. Bihar Special Coverage</h3><p>Strictly separated Bihar news: IT parks, Patna tech ecosystem, BEU/universities, scholarships &amp; verified exams.</p></div>
+        <div class="sec-card"><h3>6. Jobs &amp; Career Radar</h3><p>Verified India &amp; remote BCA/fresher openings with official links, eligibility, mode &amp; deadlines.</p></div>
+        <div class="sec-card"><h3>7. Developers &amp; Open Source</h3><p>Java, Python, JS/TS, React, Node.js, Cloud/DevOps + 3–5 license-verified GitHub repositories.</p></div>
+        <div class="sec-card"><h3>8. Cybersecurity &amp; Learning</h3><p>CVEs with official mitigations (zero exploits) + FREE/paid courses, NPTEL, GSoC &amp; hackathons.</p></div>
+        <div class="sec-card career"><h3>9. Career Intelligence</h3><p>Personalized <strong>"What Should Sudhir Focus On?"</strong> — 1 skill, 1 Java DSA exercise, 1 project &amp; 1 career move.</p></div>
+        <div class="sec-card"><h3>10. Daily Knowledge</h3><p>One concept explained simply, practical code example, dev tip, tomorrow's watchlist &amp; deadlines.</p></div>
       </div>
     </section>
 
+    <!-- STOAT PREVIEW -->
     <section id="preview">
       <div class="sec-head">
         <h2>Interactive Stoat Announcement Preview</h2>
-        <span class="sec-sub">Exact JSON webhook format sent by Code.gs</span>
+        <span class="sec-sub">Exact JSON webhook format delivered by Code.gs</span>
       </div>
       <div class="preview-box">
         <div class="preview-tabs">
-          <button class="tab-btn active" id="btn-morning" onclick="showPreview('morning')">Morning Edition (09:00 AM IST)</button>
-          <button class="tab-btn" id="btn-night" onclick="showPreview('night')">Night Edition (09:00 PM IST)</button>
+          <button class="pill-btn active" id="btn-morning" type="button">Morning Edition (09:00 AM IST)</button>
+          <button class="pill-btn" id="btn-night" type="button">Night Edition (09:00 PM IST)</button>
         </div>
         <pre class="stoat-msg" id="stoat-preview"></pre>
-      </div>
-    </section>
-
-    <section id="setup">
-      <div class="sec-head">
-        <h2>Security &amp; Quick Setup Checklist</h2>
-        <span class="sec-sub">Zero secrets in code &bull; Fork-friendly template</span>
-      </div>
-      <div class="two-col">
-        <div class="panel">
-          <h3>Google Apps Script (Primary Delivery)</h3>
-          <ol>
-            <li>Open <code>script.google.com</code> &rarr; create a new project &rarr; set timezone to <code>Asia/Kolkata</code>.</li>
-            <li>Paste <code>Code.gs</code> from this repository and save.</li>
-            <li>In <strong>Project Settings &rarr; Script Properties</strong>, add <code>STOAT_WEBHOOK_URL</code> and <code>GDRIVE_FOLDER_ID</code>.</li>
-            <li>Run <code>testLatestPdf</code> once to verify HTTP 200 delivery in Stoat.</li>
-            <li>Run <code>setupTriggers</code> once — registers cloud triggers at ~09:20/09:45 AM &amp; ~09:20/09:45 PM IST.</li>
-          </ol>
-        </div>
-        <div class="panel">
-          <h3>Verified Stoat API &amp; Security Hygiene</h3>
-          <ul>
-            <li><strong>Zero Hardcoded Secrets:</strong> All tokens live strictly in GAS Script Properties or GitHub Actions Secrets.</li>
-            <li><strong>CI Secret Scanner:</strong> Automatically blocks commits containing Stoat/Discord webhooks or GitHub PATs (<code>ghp_</code>, <code>github_pat_</code>).</li>
-            <li><strong>Stoat v0.16.6 Fact:</strong> Webhooks accept JSON (<code>HTTP 200</code>) and reject raw multipart PDF uploads (<code>HTTP 400</code>); Autumn CDN requires <code>X-Bot-Token</code>.</li>
-            <li><strong>GitHub Actions Backup:</strong> Manual <code>workflow_dispatch</code> workflow (<code>dry_run: true</code> by default) avoids duplicate posts.</li>
-          </ul>
-        </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <strong>AI &amp; IT DAILY</strong> &bull; Built by <strong>Sudhir Kumar</strong> (<a href="https://github.com/SudhirDevOps1" target="_blank" rel="noopener">@SudhirDevOps1</a>) &bull; MIT Licensed &bull; 100% Cloud Automated
+    <strong>AI &amp; IT DAILY</strong> &bull; Published by <strong>Sudhir Kumar</strong> (<a href="https://github.com/SudhirDevOps1" target="_blank" rel="noopener">@SudhirDevOps1</a>) &bull; MIT License &bull; 100% Cloud Automated
   </footer>
 
   <script>
-    const previews = {
-      morning: `📰 AI & IT DAILY
-Morning Edition | 21 Dec 2026 | 09:00 AM IST
-Today's technology newspaper is ready in Hindi & English!
-🌍 Global Tech | 🤖 AI | 🇮🇳 India | 📍 Bihar | 💻 Developer News | 🎯 Jobs
-🇮🇳 Hindi PDF: https://drive.google.com/file/d/<HINDI_FILE_ID>/view?usp=sharing
-🇬🇧 English PDF: https://drive.google.com/file/d/<ENGLISH_FILE_ID>/view?usp=sharing`,
-      night: `📰 AI & IT DAILY
-Night Edition | 21 Dec 2026 | 09:00 PM IST
-Today's evening technology intelligence report is ready in Hindi & English!
-Fresh research, AI developments, Bihar updates, verified opportunities & developer news.
-🇮🇳 Hindi PDF: https://drive.google.com/file/d/<HINDI_FILE_ID>/view?usp=sharing
-🇬🇧 English PDF: https://drive.google.com/file/d/<ENGLISH_FILE_ID>/view?usp=sharing`
-    };
-
-    function showPreview(edition) {
-      document.getElementById('stoat-preview').textContent = previews[edition];
-      document.getElementById('btn-morning').classList.toggle('active', edition === 'morning');
-      document.getElementById('btn-night').classList.toggle('active', edition === 'night');
+    // 1. Dark Mode Default + Toggle
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('theme-toggle');
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      localStorage.setItem('ai_it_daily_theme', theme);
+      themeBtn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
     }
+    const savedTheme = localStorage.getItem('ai_it_daily_theme') || 'dark';
+    applyTheme(savedTheme);
+    themeBtn.addEventListener('click', () => {
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
 
+    // 2. Live IST Clock & Countdown
     function updateISTClock() {
       const now = new Date();
       const istStr = new Intl.DateTimeFormat('en-IN', {
@@ -540,10 +752,153 @@ Fresh research, AI developments, Bihar updates, verified opportunities & develop
       }
       document.getElementById('next-edition').textContent = label;
     }
-
-    showPreview('morning');
     updateISTClock();
     setInterval(updateISTClock, 1000);
+
+    // 3. Stoat Preview Tabs
+    const previews = {
+      morning: `📰 AI & IT DAILY\nMorning Edition | 21 Dec 2026 | 09:00 AM IST\nToday's technology newspaper is ready in Hindi & English!\n🌍 Global Tech | 🤖 AI | 🇮🇳 India | 📍 Bihar | 💻 Developer News | 🎯 Jobs\n🇮🇳 Hindi PDF: https://drive.google.com/file/d/<HINDI_FILE_ID>/view?usp=sharing\n🇬🇧 English PDF: https://drive.google.com/file/d/<ENGLISH_FILE_ID>/view?usp=sharing`,
+      night: `📰 AI & IT DAILY\nNight Edition | 21 Dec 2026 | 09:00 PM IST\nToday's evening technology intelligence report is ready in Hindi & English!\nFresh research, AI developments, Bihar updates, verified opportunities & developer news.\n🇮🇳 Hindi PDF: https://drive.google.com/file/d/<HINDI_FILE_ID>/view?usp=sharing\n🇬🇧 English PDF: https://drive.google.com/file/d/<ENGLISH_FILE_ID>/view?usp=sharing`
+    };
+    const btnM = document.getElementById('btn-morning');
+    const btnN = document.getElementById('btn-night');
+    function showStoatPreview(ed) {
+      document.getElementById('stoat-preview').textContent = previews[ed];
+      btnM.classList.toggle('active', ed === 'morning');
+      btnN.classList.toggle('active', ed === 'night');
+    }
+    btnM.addEventListener('click', () => showStoatPreview('morning'));
+    btnN.addEventListener('click', () => showStoatPreview('night'));
+    showStoatPreview('morning');
+
+    // 4. Editions Loader & Inline PDF Viewer
+    let manifestData = null;
+    let currentFilter = 'all';
+    let activePdf = null;
+
+    const iframe = document.getElementById('pdf-iframe');
+    const viewerTitle = document.getElementById('viewer-title');
+    const openBtn = document.getElementById('viewer-open-btn');
+    const dlBtn = document.getElementById('viewer-download-btn');
+    const tabPdf = document.getElementById('tab-pdf');
+    const tabFolder = document.getElementById('tab-folder');
+
+    function setViewerPdf(pdfObj, titleLabel) {
+      activePdf = { pdfObj, titleLabel };
+      tabPdf.classList.add('active');
+      tabFolder.classList.remove('active');
+      viewerTitle.textContent = titleLabel;
+      iframe.src = pdfObj.preview_url;
+      openBtn.href = pdfObj.view_url;
+      dlBtn.href = pdfObj.download_url || pdfObj.view_url;
+    }
+
+    function setViewerFolder() {
+      if (!manifestData) return;
+      tabFolder.classList.add('active');
+      tabPdf.classList.remove('active');
+      viewerTitle.textContent = 'Live Google Drive Folder Archive';
+      iframe.src = `https://drive.google.com/embeddedfolderview?id=${manifestData.drive_folder_id}#list`;
+      openBtn.href = manifestData.drive_folder_url;
+      dlBtn.href = manifestData.drive_folder_url;
+    }
+
+    tabPdf.addEventListener('click', () => {
+      if (activePdf) setViewerPdf(activePdf.pdfObj, activePdf.titleLabel);
+    });
+    tabFolder.addEventListener('click', setViewerFolder);
+
+    function renderEditions() {
+      const listEl = document.getElementById('edition-list');
+      const countEl = document.getElementById('edition-count');
+      if (!manifestData || !Array.isArray(manifestData.editions)) return;
+
+      const filtered = manifestData.editions.filter(
+        ed => currentFilter === 'all' || ed.edition === currentFilter
+      );
+      countEl.textContent = `${filtered.length} Edition${filtered.length === 1 ? '' : 's'}`;
+      listEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<p style="color:var(--muted);font-size:0.86rem;margin:8px;">No editions match this filter yet. Check the Live Drive Folder tab.</p>';
+        return;
+      }
+
+      filtered.forEach((ed, idx) => {
+        const card = document.createElement('div');
+        card.className = 'ed-item' + (idx === 0 ? ' active-ed' : '');
+
+        const badgeClass = ed.edition === 'Morning' ? 'badge-gold' : 'badge-blue';
+        const highlightsHtml = (ed.highlights || [])
+          .slice(0, 3)
+          .map(h => `<li>${h}</li>`)
+          .join('');
+
+        card.innerHTML = `
+          <div class="ed-meta">
+            <span class="badge ${badgeClass}">${ed.edition} &bull; ${ed.time_ist}</span>
+            <span>${ed.display_date}</span>
+          </div>
+          <div class="ed-headline">${ed.lead_headline}</div>
+          <ul class="ed-highlights">${highlightsHtml}</ul>
+          <div class="ed-actions"></div>
+        `;
+
+        const actionsEl = card.querySelector('.ed-actions');
+        const pdfEntries = Object.entries(ed.pdfs || {});
+        pdfEntries.forEach(([key, pdf]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-primary btn-sm';
+          const icon = key === 'hindi' ? '🇮🇳' : key === 'english' ? '🇬🇧' : '📰';
+          btn.textContent = `${icon} Read ${pdf.label}`;
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.ed-item').forEach(el => el.classList.remove('active-ed'));
+            card.classList.add('active-ed');
+            setViewerPdf(pdf, `${ed.display_date} — ${ed.edition} (${pdf.label})`);
+          });
+          actionsEl.appendChild(btn);
+
+          const link = document.createElement('a');
+          link.className = 'btn btn-secondary btn-sm';
+          link.href = pdf.view_url;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.textContent = '↗ Drive';
+          actionsEl.appendChild(link);
+        });
+
+        listEl.appendChild(card);
+
+        if (idx === 0 && !activePdf && pdfEntries.length > 0) {
+          const firstPdf = pdfEntries[0][1];
+          setViewerPdf(firstPdf, `${ed.display_date} — ${ed.edition} (${firstPdf.label})`);
+        }
+      });
+    }
+
+    document.querySelectorAll('.filter-bar .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-bar .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderEditions();
+      });
+    });
+
+    fetch('./editions.json')
+      .then(res => res.json())
+      .then(data => {
+        manifestData = data;
+        if (data.drive_folder_url) {
+          document.getElementById('drive-folder-cta').href = data.drive_folder_url;
+        }
+        renderEditions();
+      })
+      .catch(() => {
+        document.getElementById('edition-list').innerHTML =
+          '<p style="color:var(--muted);font-size:0.86rem;margin:8px;">Could not load editions.json. Use the Live Drive Folder tab.</p>';
+      });
   </script>
 </body>
 </html>
