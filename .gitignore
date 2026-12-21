@@ -1,6 +1,7 @@
 # Secrets & environment files
 .env
 .env.*
+!.env.example
 *.local
 *secret*
 *token*
