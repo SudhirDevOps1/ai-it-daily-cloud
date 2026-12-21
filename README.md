@@ -250,7 +250,7 @@ That is why clickable Google Drive links via JSON webhook are the primary, relia
 
 ```bash
 # Google Apps Script behaviour tests — 23 tests, Node built-ins only
-node --test tests/
+node --test tests/code_gs.test.js
 
 # Python unit + local-HTTP tests — 20 tests, stdlib only
 python -m unittest discover -s tests -p "test_*.py" -v
