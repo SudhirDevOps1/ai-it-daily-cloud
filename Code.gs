@@ -626,11 +626,11 @@ function redactSecrets_(text, webhookUrl) {
 function doGet(e) {
   try {
     const props = PropertiesService.getScriptProperties();
-    const folderId = (props.getProperty('DRIVE_FOLDER_ID') || '').trim();
+    const folderId = (props.getProperty(CONFIG.FOLDER_PROPERTY_KEY) || props.getProperty('GDRIVE_FOLDER_ID') || props.getProperty('DRIVE_FOLDER_ID') || '').trim();
     if (!folderId) {
       return jsonOut_({
         ok: false,
-        error: 'DRIVE_FOLDER_ID is not configured in GAS Script Properties.',
+        error: 'GDRIVE_FOLDER_ID (or DRIVE_FOLDER_ID) is not configured in GAS Script Properties.',
         editions: [],
       });
     }
