@@ -22,7 +22,7 @@
 
 ## Zero-Secret Security Architecture
 
-![Zero-Secret DevSecOps Security Flow](./docs/images/secrets-security-flow.png)
+![Zero-Secret DevSecOps Security Flow](./docs/images/security-architecture.png)
 
 ```mermaid
 flowchart LR
