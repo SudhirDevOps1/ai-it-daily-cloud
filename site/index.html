@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI &amp; IT DAILY — Twice-Daily Tech, AI, Bihar &amp; Career Newspaper</title>
+  <meta name="description" content="AI &amp; IT DAILY by Sudhir Kumar — 100% cloud-automated twice-daily Hindi &amp; English technology newspaper for Indian students, BCA learners, developers, and job seekers." />
+  <style>
+    :root {
+      --navy: #0f2342;
+      --navy-2: #16335e;
+      --blue: #2563eb;
+      --sky: #eff6ff;
+      --paper: #f8fafc;
+      --white: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #475569;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --green: #047857;
+      --green-bg: #ecfdf5;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--paper);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      padding: 8px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+    }
+
+    header.masthead {
+      background: var(--white);
+      border-bottom: 3px solid var(--navy);
+      padding: 28px 16px 22px;
+      text-align: center;
+    }
+    .kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    h1.brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      margin: 0;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+      line-height: 1.08;
+    }
+    .tagline {
+      max-width: 680px;
+      margin: 10px auto 16px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-outline { background: var(--white); color: var(--navy); border-color: var(--navy); }
+    .btn-outline:hover { background: var(--sky); }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .kpi-val {
+      font-family: Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .kpi-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    section { margin-bottom: 34px; }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+    .sec-head h2 {
+      font-family: Georgia, serif;
+      font-size: 1.4rem;
+      margin: 0;
+      color: var(--navy);
+    }
+    .sec-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .pipe-step {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      position: relative;
+    }
+    .step-num {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+    .pipe-step h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+    .pipe-step p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .ed-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+    .ed-card.bihar { border-left-color: var(--green); background: var(--green-bg); }
+    .ed-card.career { border-left-color: var(--amber); background: var(--amber-bg); }
+    .ed-card h3 {
+      margin: 0 0 4px;
+      font-size: 0.96rem;
+      color: var(--navy);
+    }
+    .ed-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .preview-box {
+      background: #111827;
+      color: #f3f4f6;
+      border-radius: 10px;
+      padding: 18px 20px;
+      border: 1px solid #374151;
+    }
+    .preview-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: #1f2937;
+      color: #cbd5e1;
+      border: 1px solid #374151;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    pre.stoat-msg {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #e5e7eb;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .panel h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+    .panel ul, .panel ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+    }
+    .panel li { margin-bottom: 6px; }
+    code {
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.85em;
+      color: var(--navy);
+    }
+
+    footer {
+      background: var(--navy);
+      color: #cbd5e1;
+      text-align: center;
+      padding: 20px 16px;
+      font-size: 0.85rem;
+    }
+    footer a { color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div><strong>AI &amp; IT DAILY</strong> &bull; Publisher: Sudhir Kumar &bull; Asia/Kolkata (IST)</div>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span id="ist-clock">IST Clock loading...</span>
+        <span class="live-pill"><span class="live-dot"></span> 100% Cloud Automated</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="kicker">Independent Technology, AI, Bihar &amp; Career Intelligence</div>
+    <h1 class="brand">AI &amp; IT DAILY</h1>
+    <p class="tagline">
+      Twice-daily, fact-checked, dual-language (<strong>Hindi/Hinglish + English</strong>) A4 PDF newspaper built for Indian students, BCA learners, developers, and job seekers — running 100% in the cloud with zero local cron.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/SudhirDevOps1/ai-it-daily-cloud" target="_blank" rel="noopener">View GitHub Repository</a>
+      <a class="btn btn-outline" href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/SETUP_GUIDE.md" target="_blank" rel="noopener">5-Minute Setup Guide</a>
+      <a class="btn btn-outline" href="#preview">Stoat Preview</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-val">09:00 AM &amp; 09:00 PM</div>
+        <div class="kpi-label">Twice-Daily IST Cloud Editions</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">Hindi + English</div>
+        <div class="kpi-label">2 Separate A4 PDFs Every Run</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">10 Editorial Pages</div>
+        <div class="kpi-label">Global, AI, India, Bihar, Jobs &amp; Code</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="next-edition">Calculating...</div>
+        <div class="kpi-label">Next Scheduled Edition (IST)</div>
+      </div>
+    </div>
+
+    <section id="architecture">
+      <div class="sec-head">
+        <h2>100% Cloud Architecture (Zero Local Cron)</h2>
+        <span class="sec-sub">No PC or phone needed to stay online</span>
+      </div>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <span class="step-num">STEP 1 &bull; ~09:00 AM / PM IST</span>
+          <h3>Gemini Cloud Schedules</h3>
+          <p>Runs fresh live web research, cross-checks primary sources, and builds both Hindi &amp; English A4 PDF newspapers.</p>
+        </div>
+        <div class="pipe-step">
+          <span class="step-num">STEP 2 &bull; AUTO ARCHIVE</span>
+          <h3>Google Drive Folder</h3>
+          <p>Saves <code>AI_IT_DAILY_YYYY-MM-DD_Morning_Hindi.pdf</code> and <code>_English.pdf</code> directly into your Drive folder.</p>
+        </div>
+        <div class="pipe-step">
+          <span class="step-num">STEP 3 &bull; ~09:20 &amp; 09:45 IST</span>
+          <h3>Google Apps Script (Code.gs)</h3>
+          <p>Scans Drive for new PDFs, prevents duplicate posts via <code>POSTED_FILE_IDS</code>, and retries transient errors safely.</p>
+        </div>
+        <div class="pipe-step">
+          <span class="step-num">STEP 4 &bull; INSTANT DELIVERY</span>
+          <h3>Stoat Channel Webhook</h3>
+          <p>Posts one clean announcement per edition with both clickable Hindi &amp; English Google Drive PDF links.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sections">
+      <div class="sec-head">
+        <h2>Mandatory 10-Section Newspaper Structure</h2>
+        <span class="sec-sub">Fact-checked &bull; Zero fake jobs or fabricated links</span>
+      </div>
+      <div class="section-grid">
+        <div class="ed-card">
+          <h3>1. Front Page</h3>
+          <p>Masthead, IST date/edition, top 5–10 headlines, breaking story, verified key stats, and daily overview.</p>
+        </div>
+        <div class="ed-card">
+          <h3>2. Global Technology</h3>
+          <p>USA, China, Europe, UK, Japan &amp; South Korea — semiconductors, regulations, funding, and big tech.</p>
+        </div>
+        <div class="ed-card">
+          <h3>3. AI Intelligence</h3>
+          <p>New models (all 8 fields: capabilities, license, hardware, use cases), agents, MCP, benchmarks, and safety.</p>
+        </div>
+        <div class="ed-card">
+          <h3>4. India Technology</h3>
+          <p>TCS, Infosys, Wipro, HCLTech, Indian AI startups, Semicon mission, Digital India, and data centres.</p>
+        </div>
+        <div class="ed-card bihar">
+          <h3>5. Bihar Special Coverage</h3>
+          <p>Strictly separated Bihar news: IT parks, Patna tech ecosystem, BEU/universities, scholarships, BPSC/BSEIDC exams &amp; BSDM.</p>
+        </div>
+        <div class="ed-card">
+          <h3>6. Jobs &amp; Career Radar</h3>
+          <p>Verified India &amp; remote fresher/BCA openings with official links, eligibility, skills, mode, and deadlines.</p>
+        </div>
+        <div class="ed-card">
+          <h3>7. Developers &amp; Open Source</h3>
+          <p>Java, Python, JS/TS, React, Node.js, Cloud/DevOps updates + 3–5 license-verified GitHub repositories.</p>
+        </div>
+        <div class="ed-card">
+          <h3>8. Cybersecurity &amp; Learning</h3>
+          <p>Important CVEs with official mitigations (zero exploits), plus FREE/paid courses, NPTEL, GSoC, and hackathons.</p>
+        </div>
+        <div class="ed-card career">
+          <h3>9. Career Intelligence</h3>
+          <p>Actionable <strong>"What Should Sudhir Focus On?"</strong> plan: 1 skill, 1 Java DSA exercise, 1 project, 1 free resource, 1 career move.</p>
+        </div>
+        <div class="ed-card">
+          <h3>10. Daily Knowledge</h3>
+          <p>One concept explained simply, practical code example, developer tip, tomorrow's watchlist, and upcoming deadlines.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="preview">
+      <div class="sec-head">
+        <h2>Interactive Stoat Announcement Preview</h2>
+        <span class="sec-sub">Exact JSON webhook format sent by Code.gs</span>
+      </div>
+      <div class="preview-box">
+        <div class="preview-tabs">
+          <button class="tab-btn active" id="btn-morning" onclick="showPreview('morning')">Morning Edition (09:00 AM IST)</button>
+          <button class="tab-btn" id="btn-night" onclick="showPreview('night')">Night Edition (09:00 PM IST)</button>
+        </div>
+        <pre class="stoat-msg" id="stoat-preview"></pre>
+      </div>
+    </section>
+
+    <section id="setup">
+      <div class="sec-head">
+        <h2>Security &amp; Quick Setup Checklist</h2>
+        <span class="sec-sub">Zero secrets in code &bull; Fork-friendly template</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Google Apps Script (Primary Delivery)</h3>
+          <ol>
+            <li>Open <code>script.google.com</code> &rarr; create a new project &rarr; set timezone to <code>Asia/Kolkata</code>.</li>
+            <li>Paste <code>Code.gs</code> from this repository and save.</li>
+            <li>In <strong>Project Settings &rarr; Script Properties</strong>, add <code>STOAT_WEBHOOK_URL</code> and <code>GDRIVE_FOLDER_ID</code>.</li>
+            <li>Run <code>testLatestPdf</code> once to verify HTTP 200 delivery in Stoat.</li>
+            <li>Run <code>setupTriggers</code> once — registers cloud triggers at ~09:20/09:45 AM &amp; ~09:20/09:45 PM IST.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>Verified Stoat API &amp; Security Hygiene</h3>
+          <ul>
+            <li><strong>Zero Hardcoded Secrets:</strong> All tokens live strictly in GAS Script Properties or GitHub Actions Secrets.</li>
+            <li><strong>CI Secret Scanner:</strong> Automatically blocks commits containing Stoat/Discord webhooks or GitHub PATs (<code>ghp_</code>, <code>github_pat_</code>).</li>
+            <li><strong>Stoat v0.16.6 Fact:</strong> Webhooks accept JSON (<code>HTTP 200</code>) and reject raw multipart PDF uploads (<code>HTTP 400</code>); Autumn CDN requires <code>X-Bot-Token</code>.</li>
+            <li><strong>GitHub Actions Backup:</strong> Manual <code>workflow_dispatch</code> workflow (<code>dry_run: true</code> by default) avoids duplicate posts.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>AI &amp; IT DAILY</strong> &bull; Built by <strong>Sudhir Kumar</strong> (<a href="https://github.com/SudhirDevOps1" target="_blank" rel="noopener">@SudhirDevOps1</a>) &bull; MIT Licensed &bull; 100% Cloud Automated
+  </footer>
+
+  <script>
+    const previews = {
+      morning: `📰 AI & IT DAILY
+Morning Edition | 21 Dec 2026 | 09:00 AM IST
+Today's technology newspaper is ready in Hindi & English!
+🌍 Global Tech | 🤖 AI | 🇮🇳 India | 📍 Bihar | 💻 Developer News | 🎯 Jobs
+🇮🇳 Hindi PDF: https://drive.google.com/file/d/<HINDI_FILE_ID>/view?usp=sharing
+🇬🇧 English PDF: https://drive.google.com/file/d/<ENGLISH_FILE_ID>/view?usp=sharing`,
+      night: `📰 AI & IT DAILY
+Night Edition | 21 Dec 2026 | 09:00 PM IST
+Today's evening technology intelligence report is ready in Hindi & English!
+Fresh research, AI developments, Bihar updates, verified opportunities & developer news.
+🇮🇳 Hindi PDF: https://drive.google.com/file/d/<HINDI_FILE_ID>/view?usp=sharing
+🇬🇧 English PDF: https://drive.google.com/file/d/<ENGLISH_FILE_ID>/view?usp=sharing`
+    };
+
+    function showPreview(edition) {
+      document.getElementById('stoat-preview').textContent = previews[edition];
+      document.getElementById('btn-morning').classList.toggle('active', edition === 'morning');
+      document.getElementById('btn-night').classList.toggle('active', edition === 'night');
+    }
+
+    function updateISTClock() {
+      const now = new Date();
+      const istStr = new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      }).format(now);
+      document.getElementById('ist-clock').textContent = istStr + ' IST';
+
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(now);
+      const h = parseInt(parts.find(p => p.type === 'hour').value, 10);
+      const m = parseInt(parts.find(p => p.type === 'minute').value, 10);
+      const minsNow = h * 60 + m;
+      const morningMins = 9 * 60;
+      const nightMins = 21 * 60;
+
+      let label = '';
+      if (minsNow < morningMins) {
+        const diff = morningMins - minsNow;
+        label = `Morning in ${Math.floor(diff / 60)}h ${diff % 60}m`;
+      } else if (minsNow < nightMins) {
+        const diff = nightMins - minsNow;
+        label = `Night in ${Math.floor(diff / 60)}h ${diff % 60}m`;
+      } else {
+        const diff = (24 * 60 - minsNow) + morningMins;
+        label = `Morning in ${Math.floor(diff / 60)}h ${diff % 60}m`;
+      }
+      document.getElementById('next-edition').textContent = label;
+    }
+
+    showPreview('morning');
+    updateISTClock();
+    setInterval(updateISTClock, 1000);
+  </script>
+</body>
+</html>

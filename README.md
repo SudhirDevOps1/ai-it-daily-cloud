@@ -1,6 +1,7 @@
 # 📰 AI & IT DAILY — Cloud Newspaper Automation Template
 
 [![CI — Validate Scripts & Secret Hygiene](https://github.com/SudhirDevOps1/ai-it-daily-cloud/actions/workflows/ci-validate.yml/badge.svg)](https://github.com/SudhirDevOps1/ai-it-daily-cloud/actions/workflows/ci-validate.yml)
+[![Live Site](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-0f2342.svg)](https://sudhirdevops1.github.io/ai-it-daily-cloud/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![100% Cloud](https://img.shields.io/badge/Hosting-100%25%20Cloud-0a7d58.svg)](#-architecture-100-cloud)
 [![Zero Secrets](https://img.shields.io/badge/Secrets-Env%20%26%20Script%20Properties-orange.svg)](./SECURITY.md)
@@ -126,6 +127,8 @@ That is why posting clickable Google Drive PDF links via JSON webhook is the pri
 
 | Path | Description |
 | :--- | :--- |
+| [site/index.html](./site/index.html) | Live GitHub Pages portal ([View Live](https://sudhirdevops1.github.io/ai-it-daily-cloud/)) |
+| [.github/workflows/deploy-pages.yml](./.github/workflows/deploy-pages.yml) | Automatic GitHub Pages deployment workflow |
 | [Code.gs](./Code.gs) | Primary Google Apps Script cloud delivery engine |
 | [appsscript.json](./appsscript.json) | Google Apps Script manifest (`Asia/Kolkata`, minimal OAuth scopes) |
 | [GEMINI_SCHEDULE_PROMPT.md](./GEMINI_SCHEDULE_PROMPT.md) | Copy-paste master prompt for Gemini Cloud Schedules |
