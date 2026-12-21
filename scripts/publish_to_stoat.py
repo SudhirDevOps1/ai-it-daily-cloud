@@ -29,6 +29,52 @@ MAX_RETRIES = 3
 RETRY_BASE_DELAY_S = 2.0
 
 
+def ensure_utf8_stdio() -> None:
+    """Make emoji output safe on Windows (cp1252) consoles and pipes."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            pass
+
+
+def iso_date(value: str) -> str:
+    """argparse type: accept only real YYYY-MM-DD dates."""
+    try:
+        dt.date.fromisoformat(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            f"invalid date {value!r}; expected a real YYYY-MM-DD date (e.g. 2026-12-21)"
+        ) from exc
+    return value
+
+
+def edition_name(value: str) -> str:
+    """argparse type: accept Morning/Night in any capitalization."""
+    cleaned = value.strip().capitalize()
+    if cleaned not in ("Morning", "Night"):
+        raise argparse.ArgumentTypeError(
+            f"invalid edition {value!r}; expected Morning or Night"
+        )
+    return cleaned
+
+
+def validate_url(value: str, label: str, require_https: bool = True) -> str:
+    """Reject empty/non-http(s) URLs, and plain http when https is required."""
+    url = (value or "").strip()
+    if not url:
+        raise ValueError(f"{label} is empty")
+    lowered = url.lower()
+    if not (lowered.startswith("https://") or lowered.startswith("http://")):
+        raise ValueError(f"{label} must start with http:// or https://")
+    if require_https and not lowered.startswith("https://"):
+        raise ValueError(f"{label} must use https:// (refusing to send over plain HTTP)")
+    return url
+
+
 def redact_secrets(text: str, *secrets: Optional[str]) -> str:
     """Remove webhook URLs and token-like strings from logs/error output."""
     safe = str(text or "")
@@ -105,15 +151,15 @@ def build_message(
 def post_webhook_json(webhook_url: str, content: str) -> int:
     """POST JSON payload to Stoat webhook with retry on 429/5xx."""
     payload = json.dumps({"content": content}).encode("utf-8")
-    req = urllib.request.Request(
-        webhook_url,
-        data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "AI-IT-Daily-Cloud/1.0"},
-        method="POST",
-    )
 
     last_error = "Unknown error"
     for attempt in range(1, MAX_RETRIES + 1):
+        req = urllib.request.Request(
+            webhook_url,
+            data=payload,
+            headers={"Content-Type": "application/json", "User-Agent": "AI-IT-Daily-Cloud/1.0"},
+            method="POST",
+        )
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
                 status = resp.getcode()
@@ -152,13 +198,15 @@ def post_webhook_json(webhook_url: str, content: str) -> int:
     raise RuntimeError(last_error)
 
 
-def upload_pdf_to_autumn(pdf_path: Path, bot_token: str) -> str:
+def upload_pdf_to_autumn(
+    pdf_path: Path, bot_token: str, url: str = STOAT_AUTUMN_URL
+) -> str:
     """
     Optional future helper: upload a PDF to Stoat's Autumn CDN (`/attachments`)
     using STOAT_BOT_TOKEN (X-Bot-Token header). Returns the attachment ID.
 
     NOTE: Unauthenticated uploads fail with HTTP 401. Do not use without a valid
-    STOAT_BOT_TOKEN stored in GitHub Secrets.
+    STOAT_BOT_TOKEN stored in GitHub Secrets. `url` is injectable for tests.
     """
     if not pdf_path.is_file():
         raise FileNotFoundError(f"PDF not found: {pdf_path}")
@@ -177,7 +225,7 @@ def upload_pdf_to_autumn(pdf_path: Path, bot_token: str) -> str:
     body = b"".join(parts)
 
     req = urllib.request.Request(
-        STOAT_AUTUMN_URL,
+        url,
         data=body,
         headers={
             "Content-Type": f"multipart/form-data; boundary={boundary}",
@@ -203,8 +251,19 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Publish an AI & IT DAILY edition announcement to Stoat."
     )
-    parser.add_argument("--edition", required=True, choices=["Morning", "Night"])
-    parser.add_argument("--date", required=True, help="Edition date in YYYY-MM-DD format")
+    parser.add_argument(
+        "--edition",
+        required=True,
+        type=edition_name,
+        choices=["Morning", "Night"],
+        help="Edition to announce (case-insensitive)",
+    )
+    parser.add_argument(
+        "--date",
+        required=True,
+        type=iso_date,
+        help="Edition date in YYYY-MM-DD format (validated as a real date)",
+    )
     parser.add_argument("--hindi-url", default=None, help="Google Drive URL for Hindi PDF")
     parser.add_argument("--english-url", default=None, help="Google Drive URL for English PDF")
     parser.add_argument("--legacy-url", default=None, help="Fallback single PDF Drive URL")
@@ -217,17 +276,26 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    ensure_utf8_stdio()
     args = parse_args()
     if not (args.hindi_url or args.english_url or args.legacy_url):
         print("Error: Provide at least one of --hindi-url, --english-url, or --legacy-url.", file=sys.stderr)
         return 2
 
+    try:
+        hindi_url = validate_url(args.hindi_url, "--hindi-url", require_https=False) if args.hindi_url else None
+        english_url = validate_url(args.english_url, "--english-url", require_https=False) if args.english_url else None
+        legacy_url = validate_url(args.legacy_url, "--legacy-url", require_https=False) if args.legacy_url else None
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
     message = build_message(
         edition=args.edition,
         date_str=args.date,
-        hindi_url=args.hindi_url,
-        english_url=args.english_url,
-        legacy_url=args.legacy_url,
+        hindi_url=hindi_url,
+        english_url=english_url,
+        legacy_url=legacy_url,
     )
 
     if args.dry_run:
@@ -238,6 +306,11 @@ def main() -> int:
     webhook_url = os.environ.get("STOAT_WEBHOOK_URL", "").strip()
     if not webhook_url:
         print("Error: STOAT_WEBHOOK_URL environment variable is not set.", file=sys.stderr)
+        return 2
+    try:
+        webhook_url = validate_url(webhook_url, "STOAT_WEBHOOK_URL", require_https=True)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
         return 2
 
     try:

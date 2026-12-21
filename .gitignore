@@ -3,11 +3,11 @@
 .env.*
 !.env.example
 *.local
-*secret*
-*token*
-*webhook*
 credentials.json
+secrets.json
 service-account*.json
+*.pem
+*.key
 
 # Generated / downloaded newspapers (kept in Google Drive, not git)
 *.pdf

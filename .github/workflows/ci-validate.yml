@@ -13,23 +13,37 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
 
-      - name: Check Python syntax & dry-run formatter
+      - name: Check Python syntax
+        run: python -m py_compile scripts/publish_to_stoat.py scripts/scan_secrets.py
+
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Check Google Apps Script syntax (Code.gs) & manifest JSON
         run: |
-          python -m py_compile scripts/publish_to_stoat.py
+          node -e "const fs = require('fs'), vm = require('vm'); new vm.Script(fs.readFileSync('Code.gs', 'utf8')); console.log('Code.gs syntax OK');"
+          node -e "JSON.parse(require('fs').readFileSync('appsscript.json', 'utf8')); console.log('appsscript.json valid JSON');"
+
+      - name: Run Google Apps Script behaviour tests (Node)
+        run: node --test tests/
+
+      - name: Dry-run message formatter (Morning & Night)
+        run: |
           python scripts/publish_to_stoat.py \
             --edition Morning \
             --date 2026-12-21 \
@@ -43,48 +57,12 @@ jobs:
             --english-url "https://drive.google.com/file/d/EXAMPLE_ENGLISH/view" \
             --dry-run
 
-      - name: Check Google Apps Script syntax (Code.gs) & manifest JSON
-        run: |
-          node -e "const fs = require('fs'), vm = require('vm'); new vm.Script(fs.readFileSync('Code.gs', 'utf8')); console.log('Code.gs syntax OK');"
-          node -e "JSON.parse(require('fs').readFileSync('appsscript.json', 'utf8')); console.log('appsscript.json valid JSON');"
+      - name: Scan tracked files for leaked secrets & personal IDs
+        run: python scripts/scan_secrets.py
 
-      - name: Scan tracked files for leaked secrets & hardcoded Drive folder IDs
-        run: |
-          python - <<'PY'
-          import re, subprocess, sys
-
-          files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
-          patterns = [
-              re.compile(r"https?://stoat\.chat/api/webhooks/(?!YOUR_WEBHOOK_ID)[A-Za-z0-9_-]{10,}/[A-Za-z0-9_-]{10,}", re.I),
-              re.compile(r"https?://discord\.com/api/webhooks/\d+/[A-Za-z0-9_-]+", re.I),
-              re.compile(r"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b"),
-              re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
-              re.compile(r"(X-Bot-Token|X-Session-Token)\s*[:=]\s*['\"][A-Za-z0-9._-]{16,}['\"]", re.I),
-              re.compile(r"drive\.google\.com/drive/folders/(?!YOUR_|EXAMPLE|<)[A-Za-z0-9_-]{20,}", re.I),
-          ]
-
-          found = False
-          for path in files:
-              if path.endswith((".png", ".ico", ".jpg", ".jpeg", ".webp")):
-                  continue
-              try:
-                  with open(path, "r", encoding="utf-8", errors="ignore") as f:
-                      text = f.read()
-              except OSError:
-                  continue
-              for idx, line in enumerate(text.splitlines(), start=1):
-                  for pat in patterns:
-                      if pat.search(line):
-                          print(f"SECRET/ID MATCH in {path}:{idx}")
-                          found = True
-
-          if found:
-              sys.exit(1)
-          print("Secret & Drive ID hygiene check passed: 0 hardcoded credentials found.")
-          PY
-
-      - name: Verify GitHub Pages entry file & manifest
+      - name: Verify GitHub Pages entry files & manifests
         run: |
           test -s site/index.html && echo "site/index.html verified"
+          test -s site/about.html && echo "site/about.html verified"
           node -e "JSON.parse(require('fs').readFileSync('site/site.webmanifest', 'utf8')); console.log('site.webmanifest valid JSON');"
           node -e "JSON.parse(require('fs').readFileSync('site/editions.json', 'utf8')); console.log('editions.json valid JSON');"

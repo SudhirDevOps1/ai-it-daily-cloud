@@ -49,26 +49,47 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Requires manual approval if you configure protection rules on this environment.
+    environment: stoat-publish
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
-      - name: Publish edition announcement to Stoat
+      - name: Validate inputs (dry run, no secrets needed)
         env:
-          STOAT_WEBHOOK_URL: ${{ secrets.STOAT_WEBHOOK_URL }}
-          STOAT_BOT_TOKEN: ${{ secrets.STOAT_BOT_TOKEN }}
-          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
           INPUT_EDITION: ${{ inputs.edition }}
           INPUT_DATE: ${{ inputs.date }}
           INPUT_HINDI_URL: ${{ inputs.hindi_url }}
           INPUT_ENGLISH_URL: ${{ inputs.english_url }}
           INPUT_LEGACY_URL: ${{ inputs.legacy_url }}
-          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--edition "$INPUT_EDITION" --date "$INPUT_DATE" --dry-run)
+          if [ -n "$INPUT_HINDI_URL" ]; then
+            args+=(--hindi-url "$INPUT_HINDI_URL")
+          fi
+          if [ -n "$INPUT_ENGLISH_URL" ]; then
+            args+=(--english-url "$INPUT_ENGLISH_URL")
+          fi
+          if [ -n "$INPUT_LEGACY_URL" ]; then
+            args+=(--legacy-url "$INPUT_LEGACY_URL")
+          fi
+          python scripts/publish_to_stoat.py "${args[@]}"
+
+      - name: Publish edition announcement to Stoat
+        if: ${{ !inputs.dry_run }}
+        env:
+          STOAT_WEBHOOK_URL: ${{ secrets.STOAT_WEBHOOK_URL }}
+          STOAT_BOT_TOKEN: ${{ secrets.STOAT_BOT_TOKEN }}
+          INPUT_EDITION: ${{ inputs.edition }}
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_HINDI_URL: ${{ inputs.hindi_url }}
+          INPUT_ENGLISH_URL: ${{ inputs.english_url }}
+          INPUT_LEGACY_URL: ${{ inputs.legacy_url }}
         run: |
           args=(--edition "$INPUT_EDITION" --date "$INPUT_DATE")
           if [ -n "$INPUT_HINDI_URL" ]; then
@@ -79,8 +100,5 @@ jobs:
           fi
           if [ -n "$INPUT_LEGACY_URL" ]; then
             args+=(--legacy-url "$INPUT_LEGACY_URL")
-          fi
-          if [ "$INPUT_DRY_RUN" = "true" ]; then
-            args+=(--dry-run)
           fi
           python scripts/publish_to_stoat.py "${args[@]}"

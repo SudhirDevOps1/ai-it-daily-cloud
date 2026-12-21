@@ -1,0 +1,61 @@
+name: 🐛 Bug report
+description: Something did not work as documented (delivery, triggers, workflow, tests).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Do not paste real webhook URLs, tokens, or personal Drive IDs.**
+        For security issues, use a private advisory instead (see the Security link on the new-issue page).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Google Apps Script (Code.gs) delivery
+        - Gemini Cloud Schedule / PDF generation
+        - GitHub Actions CI
+        - Backup publish workflow / Python script
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the actual behaviour, including the exact Stoat message or log line (redact secrets).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / check
+      description: "e.g. ran `listDrivePdfsStatus`, checked Executions, ran backup workflow with `dry_run: true`."
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS / Python version / Node version / Apps Script runtime (V8) / browser
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed all secrets (webhook URLs, tokens, personal Drive IDs) from this report.
+          required: true
+        - label: I searched existing issues and docs (README, docs/OPERATIONS.md, docs/TESTING.md).
+          required: true
