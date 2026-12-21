@@ -1,0 +1,25 @@
+# Secrets & environment files
+.env
+.env.*
+*.local
+*secret*
+*token*
+*webhook*
+credentials.json
+service-account*.json
+
+# Generated / downloaded newspapers (kept in Google Drive, not git)
+*.pdf
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
