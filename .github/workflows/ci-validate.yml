@@ -1,0 +1,80 @@
+name: CI — Validate Scripts & Secret Hygiene
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check Python syntax & dry-run formatter
+        run: |
+          python -m py_compile scripts/publish_to_stoat.py
+          python scripts/publish_to_stoat.py \
+            --edition Morning \
+            --date 2026-12-21 \
+            --hindi-url "https://drive.google.com/file/d/EXAMPLE_HINDI/view" \
+            --english-url "https://drive.google.com/file/d/EXAMPLE_ENGLISH/view" \
+            --dry-run
+          python scripts/publish_to_stoat.py \
+            --edition Night \
+            --date 2026-12-21 \
+            --hindi-url "https://drive.google.com/file/d/EXAMPLE_HINDI/view" \
+            --english-url "https://drive.google.com/file/d/EXAMPLE_ENGLISH/view" \
+            --dry-run
+
+      - name: Check Google Apps Script syntax (Code.gs) & manifest JSON
+        run: |
+          node -e "const fs = require('fs'), vm = require('vm'); new vm.Script(fs.readFileSync('Code.gs', 'utf8')); console.log('Code.gs syntax OK');"
+          node -e "JSON.parse(require('fs').readFileSync('appsscript.json', 'utf8')); console.log('appsscript.json valid JSON');"
+
+      - name: Scan tracked files for leaked secrets
+        run: |
+          python - <<'PY'
+          import re, subprocess, sys
+
+          files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          patterns = [
+              re.compile(r"https?://stoat\.chat/api/webhooks/(?!YOUR_WEBHOOK_ID)[A-Za-z0-9_-]{10,}/[A-Za-z0-9_-]{10,}", re.I),
+              re.compile(r"https?://discord\.com/api/webhooks/\d+/[A-Za-z0-9_-]+", re.I),
+              re.compile(r"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b"),
+              re.compile(r"(X-Bot-Token|X-Session-Token)\s*[:=]\s*['\"][A-Za-z0-9._-]{16,}['\"]", re.I),
+          ]
+
+          found = False
+          for path in files:
+              try:
+                  with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                      text = f.read()
+              except OSError:
+                  continue
+              for idx, line in enumerate(text.splitlines(), start=1):
+                  for pat in patterns:
+                      if pat.search(line):
+                          print(f"SECRET MATCH in {path}:{idx}")
+                          found = True
+
+          if found:
+              sys.exit(1)
+          print("Secret hygiene check passed: 0 real secrets found.")
+          PY

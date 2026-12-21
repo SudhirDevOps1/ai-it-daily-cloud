@@ -29,11 +29,15 @@ flowchart LR
 | File | Purpose |
 | :--- | :--- |
 | [Code.gs](./Code.gs) | Primary Google Apps Script cloud delivery engine |
+| [appsscript.json](./appsscript.json) | Google Apps Script manifest (`Asia/Kolkata`, minimal OAuth scopes) |
 | [SETUP_GUIDE.md](./SETUP_GUIDE.md) | Step-by-step setup guide (Hinglish + English) |
 | [GEMINI_SCHEDULE_PROMPT.md](./GEMINI_SCHEDULE_PROMPT.md) | Master copy-paste prompt for Gemini Cloud Schedules (Morning & Night) |
 | [.env.example](./.env.example) | Placeholder-only secret template (never commit `.env`) |
 | [scripts/publish_to_stoat.py](./scripts/publish_to_stoat.py) | Optional backup Python publisher (stdlib only) |
-| [.github/workflows/README.md](./.github/workflows/README.md) | Optional GitHub Actions & `STOAT_BOT_TOKEN` backup guide |
+| [.github/workflows/ci-validate.yml](./.github/workflows/ci-validate.yml) | Automatic CI validation & secret-hygiene scanner |
+| [.github/workflows/publish-stoat-backup.yml](./.github/workflows/publish-stoat-backup.yml) | Manual backup Stoat publisher workflow (`dry_run` enabled by default) |
+| [.github/workflows/README.md](./.github/workflows/README.md) | Workflow usage & GitHub Secrets guide |
+| [.github/dependabot.yml](./.github/dependabot.yml) | Monthly dependency updates for GitHub Actions |
 | [.gitignore](./.gitignore) | Prevents secrets and PDFs from being committed |
 
 ## Security Rules
