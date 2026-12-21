@@ -1,87 +1,340 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="AI & IT DAILY — cloud-native dual-language tech newspaper automation">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#060A12"/>
-      <stop offset="0.55" stop-color="#0B1424"/>
-      <stop offset="1" stop-color="#0F1F38"/>
-    </linearGradient>
-    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#F8FAFC"/>
-      <stop offset="0.55" stop-color="#A5F3FC"/>
-      <stop offset="1" stop-color="#818CF8"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#22D3EE"/>
-      <stop offset="1" stop-color="#6366F1"/>
-    </linearGradient>
-    <radialGradient id="glowA" cx="0.12" cy="0.15" r="0.55">
-      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.30"/>
-      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glowB" cx="0.92" cy="0.9" r="0.6">
-      <stop offset="0" stop-color="#6366F1" stop-opacity="0.32"/>
-      <stop offset="1" stop-color="#6366F1" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
-      <path d="M36 0H0V36" fill="none" stroke="#94A3B8" stroke-opacity="0.055" stroke-width="1"/>
-    </pattern>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="18"/>
-    </filter>
-  </defs>
 
-  <rect width="1280" height="380" rx="24" fill="url(#bg)"/>
-  <rect width="1280" height="380" rx="24" fill="url(#grid)"/>
-  <rect width="1280" height="380" rx="24" fill="url(#glowA)"/>
-  <rect width="1280" height="380" rx="24" fill="url(#glowB)"/>
-  <rect x="1" y="1" width="1278" height="378" rx="23" fill="none" stroke="#93C5FD" stroke-opacity="0.16"/>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1280 380"
+     width="1280"
+     height="380"
+     role="img"
+     aria-labelledby="title desc">
 
-  <!-- decorative newspaper glyph -->
-  <g opacity="0.9" transform="translate(1010 84)">
-    <rect x="0" y="0" width="186" height="212" rx="16" fill="#0B1424" stroke="#38BDF8" stroke-opacity="0.28"/>
-    <rect x="22" y="24" width="142" height="18" rx="6" fill="url(#accent)"/>
-    <rect x="22" y="56" width="96" height="8" rx="4" fill="#94A3B8" fill-opacity="0.5"/>
-    <rect x="22" y="82" width="142" height="44" rx="8" fill="#1E293B"/>
-    <rect x="22" y="140" width="66" height="7" rx="3.5" fill="#94A3B8" fill-opacity="0.42"/>
-    <rect x="22" y="156" width="66" height="7" rx="3.5" fill="#94A3B8" fill-opacity="0.42"/>
-    <rect x="22" y="172" width="42" height="7" rx="3.5" fill="#94A3B8" fill-opacity="0.42"/>
-    <rect x="100" y="140" width="64" height="39" rx="8" fill="#0EA5E9" fill-opacity="0.18" stroke="#38BDF8" stroke-opacity="0.4"/>
-    <circle cx="132" cy="159.5" r="9" fill="none" stroke="#7DD3FC" stroke-width="2"/>
-    <path d="M128 159.5l3 3 6-6" fill="none" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<title id="title">AI &amp; IT DAILY | Sudhir Kumar</title>
+<desc id="desc">Premium AI-powered technology newspaper and automated digital newsroom.</desc>
+
+<defs>
+
+  <!-- Background -->
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#050914"/>
+    <stop offset="50%" stop-color="#0A1428"/>
+    <stop offset="100%" stop-color="#111B3B"/>
+  </linearGradient>
+
+  <!-- Main typography -->
+  <linearGradient id="textGradient" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="48%" stop-color="#B9F4FF"/>
+    <stop offset="100%" stop-color="#A5B4FC"/>
+  </linearGradient>
+
+  <!-- Accent -->
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#06B6D4"/>
+    <stop offset="50%" stop-color="#3B82F6"/>
+    <stop offset="100%" stop-color="#8B5CF6"/>
+  </linearGradient>
+
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#182B4C"/>
+    <stop offset="100%" stop-color="#0B1429"/>
+  </linearGradient>
+
+  <linearGradient id="paperLight" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#22D3EE"/>
+    <stop offset="100%" stop-color="#818CF8"/>
+  </linearGradient>
+
+  <!-- Ambient light -->
+  <radialGradient id="cyanGlow">
+    <stop offset="0%" stop-color="#06B6D4" stop-opacity=".25"/>
+    <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+  </radialGradient>
+
+  <radialGradient id="purpleGlow">
+    <stop offset="0%" stop-color="#7C3AED" stop-opacity=".25"/>
+    <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+  </radialGradient>
+
+  <!-- Grid -->
+  <pattern id="grid" width="32" height="32"
+           patternUnits="userSpaceOnUse">
+    <path d="M32 0H0V32"
+          fill="none"
+          stroke="#94A3B8"
+          stroke-opacity=".055"
+          stroke-width="1"/>
+  </pattern>
+
+  <!-- Circuit pattern -->
+  <pattern id="circuit" width="100" height="100"
+           patternUnits="userSpaceOnUse">
+    <path d="M0 50H30V20H70V50H100"
+          fill="none"
+          stroke="#38BDF8"
+          stroke-opacity=".07"
+          stroke-width="1"/>
+    <circle cx="30" cy="50" r="2" fill="#38BDF8" opacity=".2"/>
+    <circle cx="70" cy="20" r="2" fill="#818CF8" opacity=".2"/>
+  </pattern>
+
+  <!-- Shadows -->
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="15"/>
+  </filter>
+
+  <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="9"/>
+  </filter>
+
+</defs>
+
+<!-- BACKGROUND -->
+
+<rect width="1280" height="380" rx="24" fill="url(#bg)"/>
+<rect width="1280" height="380" rx="24" fill="url(#grid)"/>
+<rect width="1280" height="380" rx="24" fill="url(#circuit)"/>
+
+<ellipse cx="180" cy="20" rx="430" ry="270"
+         fill="url(#cyanGlow)"/>
+
+<ellipse cx="1130" cy="340" rx="380" ry="270"
+         fill="url(#purpleGlow)"/>
+
+<rect x="1" y="1" width="1278" height="378"
+      rx="23" fill="none"
+      stroke="#64748B" stroke-opacity=".28"/>
+
+<!-- DECORATIVE ORBITAL NETWORK -->
+
+<g opacity=".65" fill="none"
+   stroke="url(#accent)" stroke-width="1">
+
+  <path d="M865 95L920 62L970 94L1020 55"/>
+  <path d="M875 260L930 295L980 265L1030 300"/>
+  <path d="M890 175L950 145L1000 175"/>
+
+  <circle cx="865" cy="95" r="3" fill="#22D3EE"/>
+  <circle cx="920" cy="62" r="3" fill="#818CF8"/>
+  <circle cx="970" cy="94" r="3" fill="#22D3EE"/>
+  <circle cx="1020" cy="55" r="3" fill="#818CF8"/>
+
+  <circle cx="875" cy="260" r="3" fill="#22D3EE"/>
+  <circle cx="930" cy="295" r="3" fill="#818CF8"/>
+  <circle cx="980" cy="265" r="3" fill="#22D3EE"/>
+  <circle cx="1030" cy="300" r="3" fill="#818CF8"/>
+
+</g>
+
+<!-- BRAND LABEL -->
+
+<g transform="translate(72 48)">
+
+  <rect width="265" height="32" rx="16"
+        fill="#0E263B" fill-opacity=".85"
+        stroke="#22D3EE" stroke-opacity=".4"/>
+
+  <circle cx="18" cy="16" r="5" fill="#34D399"/>
+
+  <circle cx="18" cy="16" r="9"
+          fill="none" stroke="#34D399"
+          stroke-opacity=".2"/>
+
+  <text x="34" y="21"
+        font-family="Arial, sans-serif"
+        font-size="11.5"
+        font-weight="700"
+        letter-spacing="1.35"
+        fill="#A5F3FC">
+    NEXT-GEN DIGITAL NEWSROOM
+  </text>
+
+</g>
+
+<!-- MAIN TITLE -->
+
+<text x="69" y="169"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="77"
+      font-weight="800"
+      letter-spacing="-3"
+      fill="url(#textGradient)">
+  AI &amp; IT DAILY
+</text>
+
+<!-- Accent line -->
+
+<rect x="73" y="190" width="165" height="5" rx="2.5"
+      fill="url(#accent)"/>
+
+<rect x="73" y="190" width="165" height="5" rx="2.5"
+      fill="#22D3EE" opacity=".35"
+      filter="url(#glow)"/>
+
+<!-- SUBTITLE -->
+
+<text x="74" y="234"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="20"
+      font-weight="600"
+      fill="#E2E8F0">
+  Technology moves fast. Stay ahead.
+</text>
+
+<text x="74" y="265"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="15.5"
+      fill="#94A3B8">
+  AI Research  ·  Global Tech  ·  India  ·  Bihar  ·  Developer Intelligence
+</text>
+
+<!-- PREMIUM FEATURE PILLS -->
+
+<g font-family="Arial, Helvetica, sans-serif"
+   font-size="12"
+   font-weight="600">
+
+  <g transform="translate(73 296)">
+    <rect width="145" height="34" rx="10"
+          fill="#0F2038"
+          stroke="#22D3EE" stroke-opacity=".35"/>
+    <circle cx="17" cy="17" r="4" fill="#22D3EE"/>
+    <text x="30" y="21" fill="#BAE6FD">AI Research</text>
   </g>
 
-  <!-- eyebrow -->
-  <g transform="translate(72 62)">
-    <rect x="0" y="0" width="232" height="30" rx="15" fill="#22D3EE" fill-opacity="0.10" stroke="#22D3EE" stroke-opacity="0.35"/>
-    <circle cx="18" cy="15" r="4" fill="#34D399"/>
-    <text x="32" y="20" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" letter-spacing="1.6" fill="#A5F3FC">100% CLOUD · ZERO SECRETS</text>
+  <g transform="translate(230 296)">
+    <rect width="143" height="34" rx="10"
+          fill="#111D3A"
+          stroke="#818CF8" stroke-opacity=".4"/>
+    <circle cx="17" cy="17" r="4" fill="#818CF8"/>
+    <text x="30" y="21" fill="#C7D2FE">20-Page PDF</text>
   </g>
 
-  <!-- title -->
-  <text x="72" y="170" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="-2" fill="url(#title)">AI &amp; IT DAILY</text>
-  <rect x="72" y="192" width="150" height="5" rx="2.5" fill="url(#accent)"/>
-
-  <!-- subtitle -->
-  <text x="72" y="240" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#CBD5E1">Twice-daily, fact-checked bilingual technology newspaper —</text>
-  <text x="72" y="272" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#94A3B8">researched in the cloud, delivered to Stoat. No PC. No local cron.</text>
-
-  <!-- pills -->
-  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600">
-    <g transform="translate(72 310)">
-      <rect width="150" height="38" rx="19" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.35"/>
-      <text x="75" y="24" text-anchor="middle" fill="#BAE6FD">Gemini Research</text>
-    </g>
-    <g transform="translate(238 310)">
-      <rect width="164" height="38" rx="19" fill="#0F172A" stroke="#818CF8" stroke-opacity="0.35"/>
-      <text x="82" y="24" text-anchor="middle" fill="#C7D2FE">Hindi + English PDF</text>
-    </g>
-    <g transform="translate(418 310)">
-      <rect width="152" height="38" rx="19" fill="#0F172A" stroke="#34D399" stroke-opacity="0.35"/>
-      <text x="76" y="24" text-anchor="middle" fill="#A7F3D0">Apps Script Core</text>
-    </g>
-    <g transform="translate(586 310)">
-      <rect width="156" height="38" rx="19" fill="#0F172A" stroke="#FBBF24" stroke-opacity="0.35"/>
-      <text x="78" y="24" text-anchor="middle" fill="#FDE68A">Stoat Delivery</text>
-    </g>
+  <g transform="translate(385 296)">
+    <rect width="151" height="34" rx="10"
+          fill="#0F2330"
+          stroke="#34D399" stroke-opacity=".35"/>
+    <circle cx="17" cy="17" r="4" fill="#34D399"/>
+    <text x="30" y="21" fill="#A7F3D0">Cloud Automation</text>
   </g>
+
+  <g transform="translate(548 296)">
+    <rect width="145" height="34" rx="10"
+          fill="#211B32"
+          stroke="#A78BFA" stroke-opacity=".35"/>
+    <circle cx="17" cy="17" r="4" fill="#A78BFA"/>
+    <text x="30" y="21" fill="#DDD6FE">Stoat Delivery</text>
+  </g>
+
+</g>
+
+<!-- NEWSPAPER CARD SHADOW -->
+
+<rect x="1001" y="75" width="207" height="238"
+      rx="20" fill="#38BDF8" opacity=".13"
+      filter="url(#softShadow)"/>
+
+<!-- NEWSPAPER CARD -->
+
+<g transform="translate(1005 68)">
+
+  <rect width="205" height="244" rx="18"
+        fill="url(#paper)"
+        stroke="#38BDF8" stroke-opacity=".5"/>
+
+  <rect x="1" y="1" width="203" height="242"
+        rx="17" fill="none"
+        stroke="#FFFFFF" stroke-opacity=".05"/>
+
+  <!-- Masthead -->
+  <rect x="16" y="16" width="173" height="36"
+        rx="8" fill="#172D4E"/>
+
+  <text x="102" y="39"
+        text-anchor="middle"
+        font-family="Arial, sans-serif"
+        font-size="15"
+        font-weight="800"
+        fill="#E0F2FE">
+    AI &amp; IT DAILY
+  </text>
+
+  <!-- Edition details -->
+  <rect x="17" y="62" width="70" height="5" rx="2.5"
+        fill="#94A3B8" opacity=".5"/>
+
+  <rect x="137" y="62" width="51" height="5" rx="2.5"
+        fill="#818CF8" opacity=".65"/>
+
+  <!-- Hero image -->
+  <rect x="17" y="80" width="171" height="72"
+        rx="9" fill="#132E4B"
+        stroke="#38BDF8" stroke-opacity=".25"/>
+
+  <circle cx="103" cy="116" r="25"
+          fill="none" stroke="#38BDF8"
+          stroke-opacity=".4" stroke-width="1.5"/>
+
+  <circle cx="103" cy="116" r="16"
+          fill="none" stroke="#818CF8"
+          stroke-width="2"/>
+
+  <circle cx="103" cy="116" r="5"
+          fill="#22D3EE"/>
+
+  <path d="M103 91V99M103 133V141M78 116H86M120 116H128"
+        stroke="#7DD3FC" stroke-width="2"
+        stroke-linecap="round"/>
+
+  <circle cx="83" cy="99" r="3" fill="#22D3EE"/>
+  <circle cx="124" cy="101" r="3" fill="#818CF8"/>
+  <circle cx="85" cy="134" r="3" fill="#818CF8"/>
+  <circle cx="122" cy="133" r="3" fill="#22D3EE"/>
+
+  <!-- Article lines -->
+  <rect x="18" y="164" width="108" height="6"
+        rx="3" fill="#CBD5E1" opacity=".65"/>
+
+  <rect x="18" y="178" width="145" height="4"
+        rx="2" fill="#64748B" opacity=".6"/>
+
+  <rect x="18" y="189" width="133" height="4"
+        rx="2" fill="#64748B" opacity=".45"/>
+
+  <rect x="18" y="200" width="92" height="4"
+        rx="2" fill="#64748B" opacity=".35"/>
+
+  <!-- Verified badge -->
+  <rect x="132" y="175" width="56" height="32"
+        rx="7" fill="#0D3440"
+        stroke="#34D399" stroke-opacity=".5"/>
+
+  <circle cx="160" cy="191" r="9"
+          fill="none" stroke="#34D399"
+          stroke-width="1.5"/>
+
+  <path d="M156 191L159 194L165 187"
+        fill="none" stroke="#34D399"
+        stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Footer strip -->
+  <rect x="18" y="220" width="170" height="5"
+        rx="2.5" fill="url(#paperLight)"/>
+
+</g>
+
+<!-- PUBLISHER SIGNATURE -->
+
+<text x="1208" y="347"
+      text-anchor="end"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="11"
+      font-weight="600"
+      letter-spacing="1.2"
+      fill="#94A3B8">
+  PUBLISHED BY SUDHIR KUMAR
+</text>
+
+<!-- Bottom accent -->
+
+<rect x="73" y="354" width="620" height="1"
+      fill="url(#accent)" opacity=".3"/>
+
 </svg>
