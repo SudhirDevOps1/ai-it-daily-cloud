@@ -1,0 +1,125 @@
+name: Update Website Edition Archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Edition date (YYYY-MM-DD, IST)"
+        required: true
+        type: string
+      edition:
+        description: "Edition"
+        required: true
+        type: choice
+        default: Morning
+        options:
+          - Morning
+          - Night
+      lead_headline:
+        description: "Lead front-page headline"
+        required: true
+        type: string
+      hindi_drive_id:
+        description: "Google Drive File ID for Hindi PDF (optional)"
+        required: false
+        type: string
+        default: ""
+      english_drive_id:
+        description: "Google Drive File ID for English PDF (optional)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  update-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Append edition to site/editions.json
+        env:
+          IN_DATE: ${{ inputs.date }}
+          IN_EDITION: ${{ inputs.edition }}
+          IN_HEADLINE: ${{ inputs.lead_headline }}
+          IN_HINDI_ID: ${{ inputs.hindi_drive_id }}
+          IN_ENGLISH_ID: ${{ inputs.english_drive_id }}
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, os, sys
+
+          date_str = os.environ["IN_DATE"].strip()
+          edition = os.environ["IN_EDITION"].strip()
+          headline = os.environ["IN_HEADLINE"].strip()
+          hindi_id = os.environ["IN_HINDI_ID"].strip()
+          english_id = os.environ["IN_ENGLISH_ID"].strip()
+
+          if not hindi_id and not english_id:
+              print("Error: Provide at least hindi_drive_id or english_drive_id", file=sys.stderr)
+              sys.exit(1)
+
+          parsed = dt.date.fromisoformat(date_str)
+          display_date = parsed.strftime("%d %B %Y")
+          time_ist = "09:00 AM IST" if edition == "Morning" else "09:00 PM IST"
+          ed_id = f"{date_str}-{edition.lower()}"
+
+          pdfs = {}
+          if hindi_id:
+              pdfs["hindi"] = {
+                  "label": "Hindi PDF",
+                  "filename": f"AI_IT_DAILY_{date_str}_{edition}_Hindi.pdf",
+                  "drive_id": hindi_id,
+                  "view_url": f"https://drive.google.com/file/d/{hindi_id}/view?usp=sharing",
+                  "preview_url": f"https://drive.google.com/file/d/{hindi_id}/preview",
+                  "download_url": f"https://drive.google.com/uc?export=download&id={hindi_id}",
+              }
+          if english_id:
+              pdfs["english"] = {
+                  "label": "English PDF",
+                  "filename": f"AI_IT_DAILY_{date_str}_{edition}_English.pdf",
+                  "drive_id": english_id,
+                  "view_url": f"https://drive.google.com/file/d/{english_id}/view?usp=sharing",
+                  "preview_url": f"https://drive.google.com/file/d/{english_id}/preview",
+                  "download_url": f"https://drive.google.com/uc?export=download&id={english_id}",
+              }
+
+          path = "site/editions.json"
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          entry = {
+              "id": ed_id,
+              "date": date_str,
+              "display_date": display_date,
+              "edition": edition,
+              "time_ist": time_ist,
+              "lead_headline": headline,
+              "highlights": [],
+              "pdfs": pdfs,
+          }
+
+          data["editions"] = [e for e in data.get("editions", []) if e.get("id") != ed_id]
+          data["editions"].insert(0, entry)
+          data["updated_at_ist"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).isoformat(timespec="seconds")
+
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          print(f"Updated {path} with {ed_id}")
+          PY
+
+      - name: Commit & push updated editions.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/editions.json
+          git diff --cached --quiet || git commit -m "chore(editions): publish ${{ inputs.date }} ${{ inputs.edition }} edition"
+          git push
