@@ -1,0 +1,56 @@
+{
+  "name": "AI & IT DAILY — Tech & AI PDF Newspaper",
+  "short_name": "AI & IT DAILY",
+  "description": "Twice-daily (09:00 AM & 09:00 PM IST), fact-checked Hindi & English A4 PDF technology newspaper by Sudhir Kumar.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070d19",
+  "theme_color": "#070d19",
+  "categories": ["news", "education", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Read Today's PDF",
+      "short_name": "Read PDF",
+      "description": "Open the inline PDF reader for the latest edition",
+      "url": "./#reader",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Google Drive Archive",
+      "short_name": "Archive",
+      "description": "Browse all Hindi & English PDF editions on Drive",
+      "url": "https://drive.google.com/drive/folders/1FGn0AeYMg0xcTT1Q-nDNk8CzgON5pdcC",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
