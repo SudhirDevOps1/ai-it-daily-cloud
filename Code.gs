@@ -16,12 +16,26 @@
  *   - Part B (This Script): Checks Drive at ~09:20 AM IST & ~09:20 PM IST
  *       and announces new PDFs to Stoat with clickable Google Drive links.
  *
+ * DELIVERY RULES (why this script behaves the way it does):
+ *   1. Each edition (date + Morning/Night) is announced ONCE with a full
+ *      message. Every Drive file ID is tracked, so a file is never posted twice.
+ *   2. If a second language (or a corrected PDF) arrives AFTER the edition was
+ *      announced, a short "Update" message is posted instead of a second
+ *      full announcement — the new link still reaches readers, but the channel
+ *      never gets duplicate-looking announcements.
+ *   3. Editions older than MAX_EDITION_AGE_DAYS are skipped (no week-old
+ *      backfill spam after downtime).
+ *   4. Failures are surfaced through sendAlert_() (email if ALERT_EMAIL is set,
+ *      plus a best-effort Stoat alert) instead of dying silently in logs.
+ *   5. A script lock prevents overlapping runs from double-posting.
+ *
  * SECURITY RULES:
  *   - NEVER hardcode any webhook URL, bot token, or personal Drive folder ID.
  *   - Store configuration ONLY in:
  *       Project Settings -> Script Properties:
- *         - STOAT_WEBHOOK_URL = your Stoat webhook URL
- *         - GDRIVE_FOLDER_ID  = your Google Drive folder ID (from folder URL)
+ *         - STOAT_WEBHOOK_URL = your Stoat webhook URL        (required)
+ *         - GDRIVE_FOLDER_ID  = your Google Drive folder ID   (required)
+ *         - ALERT_EMAIL       = where failure alerts go       (optional)
  *   - This script automatically redacts webhook URLs/tokens from logs/errors.
  *
  * DRIVE SHARING NOTE:
@@ -43,14 +57,25 @@ const CONFIG = Object.freeze({
   TIMEZONE: 'Asia/Kolkata',
   FOLDER_PROPERTY_KEY: 'GDRIVE_FOLDER_ID',
   WEBHOOK_PROPERTY_KEY: 'STOAT_WEBHOOK_URL',
+  ALERT_EMAIL_PROPERTY_KEY: 'ALERT_EMAIL',
   POSTED_IDS_PROPERTY_KEY: 'POSTED_FILE_IDS',
+  POSTED_EDITIONS_PROPERTY_KEY: 'POSTED_EDITION_KEYS',
+  LAST_ALERT_PROPERTY_KEY: 'LAST_ALERT_MS',
   MAX_POSTED_IDS: 150, // Keeps Script Property safely under GAS 9 KB value limit
+  MAX_POSTED_EDITIONS: 150,
   MAX_RETRIES: 3,
   RETRY_BASE_DELAY_MS: 2000,
   MORNING_TRIGGER_HOUR: 9,
   NIGHT_TRIGGER_HOUR: 21,
   TRIGGER_MINUTE: 20,
   CATCHUP_MINUTE: 45, // Safety catch-up if dual PDFs finish slightly after :20
+  // Only files modified inside this window are listed by the Drive query.
+  // Keeps the scan fast forever instead of walking the whole folder history.
+  SCAN_WINDOW_DAYS: 4,
+  // Editions older than this many days are never announced (backfill guard).
+  MAX_EDITION_AGE_DAYS: 1,
+  ALERT_COOLDOWN_MS: 60 * 60 * 1000,
+  LOCK_TIMEOUT_MS: 30000,
 });
 
 // Matches: AI_IT_DAILY_2026-12-21_Morning_Hindi.pdf
@@ -64,7 +89,7 @@ const EDITION_LEGACY_REGEX = /^AI_IT_DAILY_(\d{4}-\d{2}-\d{2})_(Morning|Night)\.
  */
 function checkAndPublishMorning() {
   Logger.log('[Morning Trigger] Starting check in %s...', CONFIG.TIMEZONE);
-  checkAndPublishNewEditions();
+  return checkAndPublishNewEditions('Morning');
 }
 
 /**
@@ -72,60 +97,96 @@ function checkAndPublishMorning() {
  */
 function checkAndPublishNight() {
   Logger.log('[Night Trigger] Starting check in %s...', CONFIG.TIMEZONE);
-  checkAndPublishNewEditions();
+  return checkAndPublishNewEditions('Night');
 }
 
 /**
  * Main entry point: scans the Drive folder, groups PDFs by Date + Edition,
- * skips already-posted Drive File IDs, and announces each pending edition
- * once to Stoat.
+ * skips already-announced editions/files, and announces each pending edition
+ * once to Stoat. Safe to run manually at any time.
+ *
+ * @param {string=} expectedEdition Optional "Morning" or "Night". When given,
+ *     a missing edition for today raises an alert (used by the triggers).
+ * @return {Object} Summary counters.
  */
-function checkAndPublishNewEditions() {
+function checkAndPublishNewEditions(expectedEdition) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(CONFIG.LOCK_TIMEOUT_MS)) {
+    Logger.log('Another delivery run is still active; skipping this run.');
+    return {
+      publishedCount: 0,
+      updatedCount: 0,
+      skippedCount: 0,
+      staleCount: 0,
+      failedCount: 0,
+      locked: true,
+    };
+  }
+
+  try {
+    return runDeliveryCycle_(expectedEdition);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Runs one delivery cycle. Assumes the script lock is already held.
+ *
+ * @param {string=} expectedEdition Optional "Morning" or "Night".
+ * @return {Object} Summary counters.
+ */
+function runDeliveryCycle_(expectedEdition) {
   const folderId = getFolderId_();
   const webhookUrl = getWebhookUrl_();
-  const postedIds = loadPostedFileIds_();
+  const postedIds = loadList_(CONFIG.POSTED_IDS_PROPERTY_KEY);
   const postedSet = new Set(postedIds);
+  const announcedKeys = new Set(loadList_(CONFIG.POSTED_EDITIONS_PROPERTY_KEY));
 
   const grouped = scanAndGroupEditions_(folderId);
   const keys = Object.keys(grouped).sort(); // Chronological: YYYY-MM-DD|Morning before Night
 
+  const summary = {
+    publishedCount: 0,
+    updatedCount: 0,
+    skippedCount: 0,
+    staleCount: 0,
+    failedCount: 0,
+  };
+
   if (keys.length === 0) {
     Logger.log('No matching AI_IT_DAILY PDF files found in Drive folder.');
-    return { publishedCount: 0, skippedCount: 0 };
   }
-
-  let publishedCount = 0;
-  let skippedCount = 0;
 
   keys.forEach((key) => {
     const edition = grouped[key];
-    const pending = getPendingFilesForEdition_(edition, postedSet);
 
-    if (pending.filesToMark.length === 0) {
-      skippedCount += 1;
+    if (isStaleEdition_(edition)) {
+      summary.staleCount += 1;
+      Logger.log(
+        'Skipping stale edition %s %s (older than %s day(s)).',
+        edition.dateStr,
+        edition.editionName,
+        CONFIG.MAX_EDITION_AGE_DAYS
+      );
       return;
     }
 
-    const message = buildStoatMessage_(edition, pending);
+    const pending = getPendingFilesForEdition_(edition, postedSet);
+    if (pending.filesToMark.length === 0) {
+      summary.skippedCount += 1;
+      return;
+    }
+
+    const alreadyAnnounced = announcedKeys.has(edition.key);
+    const message = alreadyAnnounced
+      ? buildStoatUpdateMessage_(edition, pending)
+      : buildStoatMessage_(edition, pending);
+
     const result = sendToStoatWithRetry_(webhookUrl, message);
 
-    if (result.ok) {
-      pending.filesToMark.forEach((fileId) => {
-        if (!postedSet.has(fileId)) {
-          postedIds.push(fileId);
-          postedSet.add(fileId);
-        }
-      });
-      savePostedFileIds_(postedIds);
-      publishedCount += 1;
-      Logger.log(
-        'Published %s %s (HTTP %s, files marked: %s).',
-        edition.dateStr,
-        edition.editionName,
-        result.statusCode,
-        pending.filesToMark.length
-      );
-    } else {
+    if (!result.ok) {
+      summary.failedCount += 1;
       Logger.log(
         'Failed to publish %s %s (HTTP %s): %s',
         edition.dateStr,
@@ -133,15 +194,56 @@ function checkAndPublishNewEditions() {
         result.statusCode,
         result.error
       );
+      sendAlert_(
+        'Delivery failed: ' + edition.dateStr + ' ' + edition.editionName,
+        'Stoat returned HTTP ' + result.statusCode + ' — ' + result.error
+      );
+      return;
     }
+
+    pending.filesToMark.forEach((fileId) => {
+      if (!postedSet.has(fileId)) {
+        postedIds.push(fileId);
+        postedSet.add(fileId);
+      }
+    });
+    saveList_(CONFIG.POSTED_IDS_PROPERTY_KEY, postedIds, CONFIG.MAX_POSTED_IDS);
+
+    if (!alreadyAnnounced) {
+      announcedKeys.add(edition.key);
+      saveList_(
+        CONFIG.POSTED_EDITIONS_PROPERTY_KEY,
+        Array.from(announcedKeys),
+        CONFIG.MAX_POSTED_EDITIONS
+      );
+      summary.publishedCount += 1;
+    } else {
+      summary.updatedCount += 1;
+    }
+
+    Logger.log(
+      '%s %s %s (HTTP %s, files marked: %s).',
+      alreadyAnnounced ? 'Updated' : 'Published',
+      edition.dateStr,
+      edition.editionName,
+      result.statusCode,
+      pending.filesToMark.length
+    );
   });
 
+  if (expectedEdition) {
+    alertIfEditionMissing_(grouped, expectedEdition);
+  }
+
   Logger.log(
-    'Done. Published editions: %s | Already posted/skipped: %s',
-    publishedCount,
-    skippedCount
+    'Done. Published: %s | Updates: %s | Already posted: %s | Stale skipped: %s | Failed: %s',
+    summary.publishedCount,
+    summary.updatedCount,
+    summary.skippedCount,
+    summary.staleCount,
+    summary.failedCount
   );
-  return { publishedCount, skippedCount };
+  return summary;
 }
 
 /**
@@ -189,12 +291,14 @@ function testLatestPdf() {
 }
 
 /**
- * Read-only diagnostic helper: logs all detected PDFs and whether each
- * Drive File ID is already recorded as posted.
+ * Read-only diagnostic helper: logs all detected PDFs, whether each
+ * Drive File ID is already recorded as posted, and whether the edition
+ * itself was already announced.
  */
 function listDrivePdfsStatus() {
   const folderId = getFolderId_();
-  const postedSet = new Set(loadPostedFileIds_());
+  const postedSet = new Set(loadList_(CONFIG.POSTED_IDS_PROPERTY_KEY));
+  const announcedSet = new Set(loadList_(CONFIG.POSTED_EDITIONS_PROPERTY_KEY));
   const grouped = scanAndGroupEditions_(folderId);
   const keys = Object.keys(grouped).sort();
 
@@ -215,7 +319,9 @@ function listDrivePdfsStatus() {
     if (ed.legacy) {
       parts.push('Legacy=' + ed.legacy.name + (postedSet.has(ed.legacy.id) ? ' [POSTED]' : ' [NEW]'));
     }
-    Logger.log('%s | %s -> %s', ed.dateStr, ed.editionName, parts.join(' ; '));
+    const state = announcedSet.has(ed.key) ? '[ANNOUNCED]' : '[NOT ANNOUNCED]';
+    const stale = isStaleEdition_(ed) ? ' [STALE]' : '';
+    Logger.log('%s | %s %s%s -> %s', ed.dateStr, ed.editionName, state, stale, parts.join(' ; '));
   });
 }
 
@@ -297,12 +403,19 @@ function removeTriggers() {
 }
 
 /**
- * Optional manual utility: clears stored POSTED_FILE_IDS history.
+ * Optional manual utility: clears stored announcement history
+ * (both file IDs and edition keys).
  * Use ONLY if you intentionally want existing PDFs to be treated as unposted.
  */
 function resetPostedHistory() {
-  PropertiesService.getScriptProperties().deleteProperty(CONFIG.POSTED_IDS_PROPERTY_KEY);
-  Logger.log('Cleared %s from Script Properties.', CONFIG.POSTED_IDS_PROPERTY_KEY);
+  const props = PropertiesService.getScriptProperties();
+  props.deleteProperty(CONFIG.POSTED_IDS_PROPERTY_KEY);
+  props.deleteProperty(CONFIG.POSTED_EDITIONS_PROPERTY_KEY);
+  Logger.log(
+    'Cleared %s and %s from Script Properties.',
+    CONFIG.POSTED_IDS_PROPERTY_KEY,
+    CONFIG.POSTED_EDITIONS_PROPERTY_KEY
+  );
 }
 
 /* ============================================================================
@@ -342,63 +455,142 @@ function getWebhookUrl_() {
         '". Add it in Project Settings -> Script Properties.'
     );
   }
+
+  if (!/^https:\/\//i.test(url)) {
+    throw new Error(
+      'Script Property "' +
+        CONFIG.WEBHOOK_PROPERTY_KEY +
+        '" must be an https:// URL. Refusing to send the webhook over plain HTTP.'
+    );
+  }
   return url;
 }
 
 /**
- * Loads previously posted Drive File IDs from Script Properties.
+ * Loads a JSON array of strings from Script Properties.
+ * Corrupt values are preserved in "<KEY>_CORRUPT" instead of being lost
+ * silently, and the run continues with an empty list.
+ *
+ * @param {string} propertyKey Script Property name.
+ * @return {string[]} Stored string values.
  */
-function loadPostedFileIds_() {
-  const raw = PropertiesService.getScriptProperties().getProperty(
-    CONFIG.POSTED_IDS_PROPERTY_KEY
-  );
+function loadList_(propertyKey) {
+  const raw = PropertiesService.getScriptProperties().getProperty(propertyKey);
   if (!raw) return [];
 
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : [];
+    if (!Array.isArray(parsed)) throw new Error('value is not an array');
+    return parsed.filter((item) => typeof item === 'string' && item.length > 0);
   } catch (err) {
-    Logger.log('Warning: Could not parse %s; resetting to empty list.', CONFIG.POSTED_IDS_PROPERTY_KEY);
+    Logger.log(
+      'Warning: %s could not be parsed (%s). Copy saved to %s_CORRUPT; continuing with an empty list.',
+      propertyKey,
+      err && err.message,
+      propertyKey
+    );
+    try {
+      PropertiesService.getScriptProperties().setProperty(
+        propertyKey + '_CORRUPT',
+        String(raw).slice(0, 8000)
+      );
+    } catch (backupErr) {
+      Logger.log('Could not back up corrupt %s: %s', propertyKey, backupErr);
+    }
     return [];
   }
 }
 
 /**
- * Persists posted Drive File IDs (trimmed to the most recent MAX_POSTED_IDS).
+ * Persists a list as JSON, keeping only the most recent maxItems entries.
+ *
+ * @param {string} propertyKey Script Property name.
+ * @param {string[]} values Values in chronological order.
+ * @param {number} maxItems Maximum number of entries to keep.
  */
-function savePostedFileIds_(ids) {
+function saveList_(propertyKey, values, maxItems) {
   const trimmed =
-    ids.length > CONFIG.MAX_POSTED_IDS
-      ? ids.slice(ids.length - CONFIG.MAX_POSTED_IDS)
-      : ids;
+    values.length > maxItems ? values.slice(values.length - maxItems) : values;
 
   PropertiesService.getScriptProperties().setProperty(
-    CONFIG.POSTED_IDS_PROPERTY_KEY,
+    propertyKey,
     JSON.stringify(trimmed)
   );
 }
 
 /**
+ * Lists candidate PDFs from the folder using a modified-date window so the
+ * scan stays cheap as the folder grows. Falls back to a full folder scan when
+ * the Drive search fails or returns nothing (never silently skips a file).
+ *
+ * @param {Folder} folder Drive folder.
+ * @return {File[]} Candidate files.
+ */
+function listCandidateFiles_(folder) {
+  const cutoffStr = Utilities.formatDate(
+    new Date(Date.now() - CONFIG.SCAN_WINDOW_DAYS * 24 * 60 * 60 * 1000),
+    CONFIG.TIMEZONE,
+    'yyyy-MM-dd'
+  );
+  const query =
+    "mimeType = 'application/pdf' and modifiedDate > '" + cutoffStr + "'";
+
+  try {
+    const recent = collectFiles_(folder.searchFiles(query));
+    if (recent.length > 0) return recent;
+    Logger.log('Drive search returned 0 recent PDFs; falling back to full folder scan.');
+  } catch (err) {
+    Logger.log(
+      'Drive search failed (%s); falling back to full folder scan.',
+      err && err.message ? err.message : err
+    );
+  }
+
+  return collectFiles_(folder.getFilesByType(MimeType.PDF));
+}
+
+/**
+ * Drains a Drive file iterator into an array.
+ *
+ * @param {FileIterator} iterator Drive file iterator.
+ * @return {File[]} Files.
+ */
+function collectFiles_(iterator) {
+  const files = [];
+  while (iterator.hasNext()) {
+    files.push(iterator.next());
+  }
+  return files;
+}
+
+/**
  * Scans the Drive folder for PDFs and groups them by `YYYY-MM-DD|Edition`.
  * If duplicate files exist for the same edition+language, keeps the newest.
+ *
+ * @param {string} folderId Drive folder ID.
+ * @return {Object<string, Object>} Editions keyed by sort key.
  */
 function scanAndGroupEditions_(folderId) {
   const folder = DriveApp.getFolderById(folderId);
-  const files = folder.getFilesByType(MimeType.PDF);
+  const files = listCandidateFiles_(folder);
   const grouped = {};
 
-  while (files.hasNext()) {
-    const file = files.next();
-    if (file.isTrashed()) continue;
+  files.forEach((file) => {
+    if (file.isTrashed()) return;
 
     const name = file.getName().trim();
     const langMatch = name.match(EDITION_LANG_REGEX);
     const legacyMatch = !langMatch ? name.match(EDITION_LEGACY_REGEX) : null;
 
-    if (!langMatch && !legacyMatch) continue;
+    if (!langMatch && !legacyMatch) return;
 
     const match = langMatch || legacyMatch;
     const dateStr = match[1];
+    if (!isValidIsoDate_(dateStr)) {
+      Logger.log('Skipping "%s": "%s" is not a real calendar date.', name, dateStr);
+      return;
+    }
+
     const editionName = normalizeEdition_(match[2]);
     const language = langMatch ? match[3].toLowerCase() : 'legacy';
 
@@ -407,6 +599,7 @@ function scanAndGroupEditions_(folderId) {
 
     if (!grouped[key]) {
       grouped[key] = {
+        key: dateStr + '|' + editionName,
         dateStr,
         editionName,
         hindi: null,
@@ -426,13 +619,17 @@ function scanAndGroupEditions_(folderId) {
     if (!existing || fileMeta.updatedMs >= existing.updatedMs) {
       grouped[key][language] = fileMeta;
     }
-  }
+  });
 
   return grouped;
 }
 
 /**
  * Determines which files in an edition group have not yet been posted.
+ *
+ * @param {Object} edition Edition group.
+ * @param {Set<string>} postedSet Already-posted Drive file IDs.
+ * @return {Object} Pending files plus the IDs to mark after a successful post.
  */
 function getPendingFilesForEdition_(edition, postedSet) {
   const hindi = edition.hindi && !postedSet.has(edition.hindi.id) ? edition.hindi : null;
@@ -452,6 +649,10 @@ function getPendingFilesForEdition_(edition, postedSet) {
 
 /**
  * Formats the Stoat announcement message for Morning or Night editions.
+ *
+ * @param {Object} edition Edition group.
+ * @param {Object} pending Pending files.
+ * @return {string} Message content.
  */
 function buildStoatMessage_(edition, pending) {
   const formattedDate = formatDisplayDate_(edition.dateStr);
@@ -461,21 +662,19 @@ function buildStoatMessage_(edition, pending) {
   lines.push('📰 AI & IT DAILY');
   if (isMorning) {
     lines.push('Morning Edition | ' + formattedDate + ' | 09:00 AM IST');
-    if (pending.hindi && pending.english) {
-      lines.push("Today's technology newspaper is ready in Hindi & English!");
-    } else if (pending.hindi || pending.english) {
-      lines.push("Today's technology newspaper is ready!");
-    } else {
-      lines.push("Today's technology newspaper is ready!");
-    }
+    lines.push(
+      pending.hindi && pending.english
+        ? "Today's technology newspaper is ready in Hindi & English!"
+        : "Today's technology newspaper is ready!"
+    );
     lines.push('🌍 Global Tech | 🤖 AI | 🇮🇳 India | 📍 Bihar | 💻 Developer News | 🎯 Jobs');
   } else {
     lines.push('Night Edition | ' + formattedDate + ' | 09:00 PM IST');
-    if (pending.hindi && pending.english) {
-      lines.push("Today's evening technology intelligence report is ready in Hindi & English!");
-    } else {
-      lines.push("Today's evening technology intelligence report is ready!");
-    }
+    lines.push(
+      pending.hindi && pending.english
+        ? "Today's evening technology intelligence report is ready in Hindi & English!"
+        : "Today's evening technology intelligence report is ready!"
+    );
     lines.push(
       'Fresh research, AI developments, Bihar updates, verified opportunities & developer news.'
     );
@@ -495,29 +694,128 @@ function buildStoatMessage_(edition, pending) {
 }
 
 /**
+ * Formats a short "Update" message used when a PDF is added to an edition
+ * that was already announced (late language upload or corrected file).
+ *
+ * @param {Object} edition Edition group.
+ * @param {Object} pending Newly added files.
+ * @return {string} Message content.
+ */
+function buildStoatUpdateMessage_(edition, pending) {
+  const formattedDate = formatDisplayDate_(edition.dateStr);
+  const lines = [
+    '🔄 AI & IT DAILY — Update',
+    edition.editionName + ' Edition | ' + formattedDate,
+    'New PDF(s) added to this edition:',
+  ];
+
+  if (pending.hindi) lines.push('🇮🇳 Hindi PDF: ' + pending.hindi.url);
+  if (pending.english) lines.push('🇬🇧 English PDF: ' + pending.english.url);
+  if (!pending.hindi && !pending.english && pending.legacy) {
+    lines.push('📄 PDF: ' + pending.legacy.url);
+  }
+
+  return lines.join('\n');
+}
+
+/**
  * Normalizes edition capitalization ("Morning" or "Night").
+ *
+ * @param {string} raw Raw edition text from the filename.
+ * @return {string} Normalized edition name.
  */
 function normalizeEdition_(raw) {
   return raw.toLowerCase() === 'night' ? 'Night' : 'Morning';
 }
 
 /**
+ * True when the edition date is more than MAX_EDITION_AGE_DAYS days old.
+ * Prevents week-old editions from being announced after downtime.
+ *
+ * @param {Object} edition Edition group.
+ * @return {boolean} Whether the edition is stale.
+ */
+function isStaleEdition_(edition) {
+  const todayStr = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd');
+  const ageDays = daysBetweenIso_(edition.dateStr, todayStr);
+  return ageDays > CONFIG.MAX_EDITION_AGE_DAYS;
+}
+
+/**
+ * Whole-day difference between two ISO dates (to - from).
+ *
+ * @param {string} fromDateStr ISO date.
+ * @param {string} toDateStr ISO date.
+ * @return {number} Day difference, 0 when either date is invalid.
+ */
+function daysBetweenIso_(fromDateStr, toDateStr) {
+  const from = isoDateToUtcMs_(fromDateStr);
+  const to = isoDateToUtcMs_(toDateStr);
+  if (from === null || to === null) return 0;
+  return Math.floor((to - from) / 86400000);
+}
+
+/**
+ * Converts an ISO date to a UTC midnight timestamp without timezone drift.
+ *
+ * @param {string} dateStr ISO date.
+ * @return {?number} Milliseconds, or null when invalid.
+ */
+function isoDateToUtcMs_(dateStr) {
+  const parts = String(dateStr || '').split('-');
+  if (parts.length !== 3) return null;
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  const day = Number(parts[2]);
+  if (!year || !month || !day) return null;
+  return Date.UTC(year, month - 1, day);
+}
+
+/**
+ * Validates that "YYYY-MM-DD" is a real calendar date (rejects 2026-02-31).
+ *
+ * @param {string} dateStr ISO date.
+ * @return {boolean} Whether the date is valid.
+ */
+function isValidIsoDate_(dateStr) {
+  const ms = isoDateToUtcMs_(dateStr);
+  if (ms === null) return false;
+
+  const parts = String(dateStr).split('-');
+  if (parts[0].length !== 4 || parts[1].length !== 2 || parts[2].length !== 2) return false;
+
+  const date = new Date(ms);
+  return (
+    date.getUTCFullYear() === Number(parts[0]) &&
+    date.getUTCMonth() === Number(parts[1]) - 1 &&
+    date.getUTCDate() === Number(parts[2])
+  );
+}
+
+/**
  * Converts "YYYY-MM-DD" into "21 Dec 2026" safely without timezone day shift.
+ *
+ * @param {string} dateStr ISO date.
+ * @return {string} Display date.
  */
 function formatDisplayDate_(dateStr) {
-  const parts = dateStr.split('-');
-  if (parts.length !== 3) return dateStr;
+  const utcNoonMs = isoDateToUtcMs_(dateStr);
+  if (utcNoonMs === null) return dateStr;
 
-  const year = Number(parts[0]);
-  const month = Number(parts[1]) - 1;
-  const day = Number(parts[2]);
-  const utcNoon = new Date(Date.UTC(year, month, day, 12, 0, 0));
-  return Utilities.formatDate(utcNoon, CONFIG.TIMEZONE, 'dd MMM yyyy');
+  return Utilities.formatDate(
+    new Date(utcNoonMs + 12 * 60 * 60 * 1000),
+    CONFIG.TIMEZONE,
+    'dd MMM yyyy'
+  );
 }
 
 /**
  * Sends a JSON message to the Stoat webhook with retry on transient 429 / 5xx
  * errors and strict secret redaction on all logs/errors.
+ *
+ * @param {string} webhookUrl Stoat webhook URL.
+ * @param {string} content Message content.
+ * @return {{ok: boolean, statusCode: number, error: (string|undefined)}} Result.
  */
 function sendToStoatWithRetry_(webhookUrl, content) {
   const payload = JSON.stringify({ content: content });
@@ -584,6 +882,10 @@ function sendToStoatWithRetry_(webhookUrl, content) {
 
 /**
  * Computes exponential backoff delay (respecting Retry-After header when valid).
+ *
+ * @param {HTTPResponse} response Failed HTTP response.
+ * @param {number} attempt Attempt number (1-based).
+ * @return {number} Delay in milliseconds.
  */
 function getRetryDelayMs_(response, attempt) {
   try {
@@ -604,7 +906,84 @@ function getRetryDelayMs_(response, attempt) {
 }
 
 /**
+ * Raises a delivery alert. Logs always; sends email when ALERT_EMAIL is set,
+ * and posts a best-effort Stoat alert so silent failures become visible.
+ * A cooldown keeps repeated failures from spamming the channel.
+ *
+ * @param {string} subject Short alert subject.
+ * @param {string} detail Alert detail (already secret-free).
+ */
+function sendAlert_(subject, detail) {
+  Logger.log('[ALERT] %s | %s', subject, detail);
+
+  const props = PropertiesService.getScriptProperties();
+  const lastAlertMs = Number(props.getProperty(CONFIG.LAST_ALERT_PROPERTY_KEY) || 0);
+  if (lastAlertMs && Date.now() - lastAlertMs < CONFIG.ALERT_COOLDOWN_MS) {
+    Logger.log('Alert cooldown active; not sending "%s" again yet.', subject);
+    return;
+  }
+  props.setProperty(CONFIG.LAST_ALERT_PROPERTY_KEY, String(Date.now()));
+
+  const text = '⚠️ AI & IT DAILY delivery alert\n' + subject + '\n' + detail;
+
+  const email = (props.getProperty(CONFIG.ALERT_EMAIL_PROPERTY_KEY) || '').trim();
+  if (email) {
+    try {
+      MailApp.sendEmail(email, '[AI & IT DAILY] ' + subject, text);
+      Logger.log('Alert email sent to %s.', email);
+    } catch (err) {
+      Logger.log('Alert email failed: %s', err && err.message ? err.message : err);
+    }
+  }
+
+  const webhookUrl = (props.getProperty(CONFIG.WEBHOOK_PROPERTY_KEY) || '').trim();
+  if (!webhookUrl) return;
+
+  try {
+    UrlFetchApp.fetch(webhookUrl, {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify({ content: text }),
+      muteHttpExceptions: true,
+    });
+  } catch (err) {
+    Logger.log(
+      'Webhook alert failed: %s',
+      redactSecrets_(String(err && err.message ? err.message : err), webhookUrl)
+    );
+  }
+}
+
+/**
+ * Alerts when the expected edition for today is completely absent from Drive,
+ * which usually means the Gemini Cloud Schedule run failed.
+ *
+ * @param {Object<string, Object>} grouped Scanned editions.
+ * @param {string} expectedEdition "Morning" or "Night".
+ */
+function alertIfEditionMissing_(grouped, expectedEdition) {
+  const todayStr = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd');
+  const present = Object.keys(grouped).some(
+    (key) =>
+      grouped[key].dateStr === todayStr &&
+      grouped[key].editionName === expectedEdition
+  );
+
+  if (present) return;
+
+  sendAlert_(
+    'Missing ' + expectedEdition + ' edition',
+    'No ' + expectedEdition + ' PDF for ' + todayStr +
+      ' was found in the Drive folder. Check the Gemini Cloud Schedule run.'
+  );
+}
+
+/**
  * Redacts webhook URLs and token-like strings from error messages/logs.
+ *
+ * @param {string} text Raw text.
+ * @param {string=} webhookUrl Known webhook URL to redact verbatim.
+ * @return {string} Redacted text.
  */
 function redactSecrets_(text, webhookUrl) {
   let safe = String(text || '');

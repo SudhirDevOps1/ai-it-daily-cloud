@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔐 Report a security vulnerability
+    url: https://github.com/SudhirDevOps1/ai-it-daily-cloud/security/advisories/new
+    about: Please report leaked webhooks, tokens or vulnerabilities privately.
+  - name: 🛠️ Operations runbook & troubleshooting
+    url: https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/docs/OPERATIONS.md
+    about: Check common incidents and fixes before opening an issue.
+  - name: 🧪 Testing guide
+    url: https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/docs/TESTING.md
+    about: How to run and extend the test suite locally.
+  - name: 🚀 Setup guide (Hinglish + English)
+    url: https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/SETUP_GUIDE.md
+    about: Step-by-step cloud setup walkthrough.

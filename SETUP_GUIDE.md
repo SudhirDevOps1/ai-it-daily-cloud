@@ -6,7 +6,7 @@ Gemini Cloud Schedules subah ~09:00 AM aur raat ~09:00 PM IST par PDFs Drive fol
 ---
 
 ## Step 1: Google Apps Script Project Open Karo
-1. Browser mein [script.google.com](https://script.google.com) open karo (usi Google account se login raho jisme Drive folder `<YOUR_GOOGLE_DRIVE_FOLDER_ID>` hai).
+1. Browser mein [script.google.com](https://script.google.com) open karo (usi Google account se login raho jisme aapka Google Drive folder (e.g. `AI_IT_DAILY`) hai).
 2. **New project** par click karo.
 3. Upar project ka naam change karke rakho: `AI & IT DAILY - Stoat Delivery`.
 
@@ -25,10 +25,13 @@ Gemini Cloud Schedules subah ~09:00 AM aur raat ~09:00 PM IST par PDFs Drive fol
 
 1. Left sidebar mein **Project Settings** (⚙️) open karo.
 2. Neeche scroll karke **Script Properties** section par jao.
-3. **Add script property** par click karke ye **2 properties** add karo:
-   - **Property 1:** `STOAT_WEBHOOK_URL` → Apna Stoat webhook URL
-   - **Property 2:** `GDRIVE_FOLDER_ID` → Apna Google Drive Folder ID (URL ke `/folders/` ke baad wala ID)
+3. **Add script property** par click karke ye properties add karo:
+   - **Property 1:** `STOAT_WEBHOOK_URL` → Apna Stoat webhook URL (https:// hone chahiye) *(required)*
+   - **Property 2:** `GDRIVE_FOLDER_ID` → Apna Google Drive Folder ID (URL ke `/folders/` ke baad wala ID) *(required)*
+   - **Property 3:** `ALERT_EMAIL` → Email address jahan failure alerts aayenge *(optional, recommended)*
 4. **Save script properties** par click karo.
+
+> **Note (new OAuth scope):** `appsscript.json` mein `script.send_mail` scope add hua hai (optional email alerts ke liye). Pehli baar `testLatestPdf`/`setupTriggers` chalane par Google phir se permission maangega — **Review permissions → Allow** karo.
 
 ## Step 5: Pehli Baar Permission Approve & Test Run Karo
 1. Wapas **Editor** par aao.
@@ -56,7 +59,7 @@ Gemini Cloud Schedules subah ~09:00 AM aur raat ~09:00 PM IST par PDFs Drive fol
 ---
 
 ## Drive Folder Sharing Setting (Important Note)
-Folder URL: `https://drive.google.com/drive/folders/<YOUR_GOOGLE_DRIVE_FOLDER_ID>`
+Folder URL: `https://drive.google.com/drive/folders/<YOUR_GOOGLE_DRIVE_FOLDER_ID>` (apna ID use karo — kisi aur ka ID paste mat karo)
 
 - **Private / Restricted (Sirf aapke liye):**  
   Agar Stoat channel sirf aap khud use karte hain, to folder ko **Restricted** hi rakho. Aap apne Google account se links seedhe open kar paoge.
@@ -65,15 +68,26 @@ Folder URL: `https://drive.google.com/drive/folders/<YOUR_GOOGLE_DRIVE_FOLDER_ID
 
 ---
 
+## Delivery Behaviour (Kya Expect Karein)
+
+- **Ek edition = ek full announcement.** Morning/Night edition pehli baar milne par poora message jaata hai; dobara nahi.
+- **Late PDF = short "Update" message.** Agar English PDF Hindi ke baad aaye (ya corrected PDF upload ho), to sirf ek chhota Update message naya link ke saath jaata hai — poora announcement duplicate nahi hota.
+- **Purani editions skip.** 1 din se purani unposted edition announce nahi hoti (downtime ke baad channel spam nahi).
+- **Failure par alert.** Webhook fail hone ya aaj ki expected edition Drive mein na milne par `[ALERT]` log hota hai, `ALERT_EMAIL` set ho to email jaata hai, aur ek best-effort Stoat alert bhi post hota hai.
+- **Overlap protection.** Script lock ki wajah se do runs ek saath overlap ho kar double-post nahi kar sakte.
+- **Fast scan.** Drive query sirf last 4 din mein modified PDFs dekhti hai; query fail/empty ho to full scan fallback chalta hai.
+
+---
+
 ## Useful Helper Functions (Editor Dropdown)
 | Function | Kaam |
 | :--- | :--- |
-| `listDrivePdfsStatus` | Read-only check: kaunsi PDFs folder mein hain aur `[POSTED]` ya `[NEW]` hain |
+| `listDrivePdfsStatus` | Read-only check: kaunsi PDFs folder mein hain, `[POSTED]`/`[NEW]`, `[ANNOUNCED]`, `[STALE]` |
 | `testLatestPdf` | Latest edition ka test message bhejta hai (history change nahi karta) |
 | `checkAndPublishNewEditions` | Abhi turant unposted PDFs check karke Stoat mein bhejta hai |
 | `setupTriggers` | Purane duplicate triggers hata kar fresh Morning/Night triggers set karta hai |
 | `removeTriggers` | Sare automation triggers band/delete karta hai |
-| `resetPostedHistory` | `POSTED_FILE_IDS` clear karta hai (sirf tab use karo jab dobara announce karna ho) |
+| `resetPostedHistory` | `POSTED_FILE_IDS` + `POSTED_EDITION_KEYS` clear karta hai (sirf tab use karo jab dobara announce karna ho) |
 
 ---
 
@@ -87,3 +101,4 @@ Folder URL: `https://drive.google.com/drive/folders/<YOUR_GOOGLE_DRIVE_FOLDER_ID
   - `AI_IT_DAILY_YYYY-MM-DD_Night_English.pdf`
 - **HTTP 429 / 5xx error:** Script automatically exponential backoff ke saath 3 baar retry karta hai.
 - **Future direct PDF upload:** Agar kabhi `STOAT_BOT_TOKEN` add karna ho, to optional backup script [scripts/publish_to_stoat.py](./scripts/publish_to_stoat.py) aur [.github/workflows/README.md](./.github/workflows/README.md) ready hain.
+- **Aur detail / incident playbook:** [docs/OPERATIONS.md](./docs/OPERATIONS.md) · **Architecture:** [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · **Testing:** [docs/TESTING.md](./docs/TESTING.md) · **Landing site:** [site/index.html](./site/index.html)

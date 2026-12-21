@@ -9,6 +9,20 @@ Use this prompt inside **Gemini Cloud Schedules** (already set up on Gemini web)
 
 ---
 
+## Before You Paste (Personalize These)
+
+This prompt works out of the box with the defaults below. If you fork the template for your own paper, update these fields first:
+
+| Field | Default in this repo | Replace with |
+| :--- | :--- | :--- |
+| `<EDITION>` | `Morning` / `Night` per schedule | Keep as-is |
+| `YOUR_GOOGLE_DRIVE_FOLDER_ID` | placeholder | Your Google Drive folder ID |
+| Publisher | `Sudhir Kumar` | Your name / publication name |
+| Regional page | Bihar (Page 5) | Your state, city or region |
+| Career box | BCA student, Bhabua, Bihar | Your own profile and focus areas |
+
+---
+
 ## Copy-Paste Prompt (For Both Morning & Night Schedules)
 
 Replace `<EDITION>` with `Morning` (09:00 AM IST) or `Night` (09:00 PM IST) in each schedule.
@@ -19,7 +33,7 @@ Act as an autonomous professional research journalist, technology analyst, inter
 
 AUDIENCE & LANGUAGE:
 - Audience: Indian students, BCA learners, developers, tech enthusiasts, and job seekers.
-- Produce TWO SEPARATE A4 portrait PDF files for this edition (10–12 pages each, clean editorial navy/white/blue layout, clickable links, page numbers, publication date, zero broken/overlapping text):
+- Produce TWO SEPARATE A4 portrait PDF files for this edition (10 pages each, clean editorial navy/white/blue layout, clickable links, page numbers, publication date, zero broken/overlapping text):
   1. AI_IT_DAILY_YYYY-MM-DD_<EDITION>_Hindi.pdf (Simple Hindi/Hinglish with English technical terms)
   2. AI_IT_DAILY_YYYY-MM-DD_<EDITION>_English.pdf (Clear professional English)
 

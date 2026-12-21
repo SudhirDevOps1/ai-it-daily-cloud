@@ -1,0 +1,34 @@
+name: ✨ Feature request
+description: Suggest an improvement to delivery, docs, tests or the template.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What is missing or painful today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should it work? Keep it 100% cloud and zero-secret.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Project constraints
+      options:
+        - label: My proposal keeps the project 100% cloud (no local cron / always-on PC).
+          required: true
+        - label: My proposal keeps the project zero-secret (no credentials in code).
+          required: true
+        - label: I am willing to help test or implement this (optional).
+          required: false

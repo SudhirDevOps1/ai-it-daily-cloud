@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="AI & IT DAILY — cloud-native dual-language tech newspaper automation">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#060A12"/>
+      <stop offset="0.55" stop-color="#0B1424"/>
+      <stop offset="1" stop-color="#0F1F38"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F8FAFC"/>
+      <stop offset="0.55" stop-color="#A5F3FC"/>
+      <stop offset="1" stop-color="#818CF8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#6366F1"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.12" cy="0.15" r="0.55">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.92" cy="0.9" r="0.6">
+      <stop offset="0" stop-color="#6366F1" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#94A3B8" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="380" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="380" rx="24" fill="url(#grid)"/>
+  <rect width="1280" height="380" rx="24" fill="url(#glowA)"/>
+  <rect width="1280" height="380" rx="24" fill="url(#glowB)"/>
+  <rect x="1" y="1" width="1278" height="378" rx="23" fill="none" stroke="#93C5FD" stroke-opacity="0.16"/>
+
+  <!-- decorative newspaper glyph -->
+  <g opacity="0.9" transform="translate(1010 84)">
+    <rect x="0" y="0" width="186" height="212" rx="16" fill="#0B1424" stroke="#38BDF8" stroke-opacity="0.28"/>
+    <rect x="22" y="24" width="142" height="18" rx="6" fill="url(#accent)"/>
+    <rect x="22" y="56" width="96" height="8" rx="4" fill="#94A3B8" fill-opacity="0.5"/>
+    <rect x="22" y="82" width="142" height="44" rx="8" fill="#1E293B"/>
+    <rect x="22" y="140" width="66" height="7" rx="3.5" fill="#94A3B8" fill-opacity="0.42"/>
+    <rect x="22" y="156" width="66" height="7" rx="3.5" fill="#94A3B8" fill-opacity="0.42"/>
+    <rect x="22" y="172" width="42" height="7" rx="3.5" fill="#94A3B8" fill-opacity="0.42"/>
+    <rect x="100" y="140" width="64" height="39" rx="8" fill="#0EA5E9" fill-opacity="0.18" stroke="#38BDF8" stroke-opacity="0.4"/>
+    <circle cx="132" cy="159.5" r="9" fill="none" stroke="#7DD3FC" stroke-width="2"/>
+    <path d="M128 159.5l3 3 6-6" fill="none" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- eyebrow -->
+  <g transform="translate(72 62)">
+    <rect x="0" y="0" width="232" height="30" rx="15" fill="#22D3EE" fill-opacity="0.10" stroke="#22D3EE" stroke-opacity="0.35"/>
+    <circle cx="18" cy="15" r="4" fill="#34D399"/>
+    <text x="32" y="20" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" letter-spacing="1.6" fill="#A5F3FC">100% CLOUD · ZERO SECRETS</text>
+  </g>
+
+  <!-- title -->
+  <text x="72" y="170" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="-2" fill="url(#title)">AI &amp; IT DAILY</text>
+  <rect x="72" y="192" width="150" height="5" rx="2.5" fill="url(#accent)"/>
+
+  <!-- subtitle -->
+  <text x="72" y="240" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#CBD5E1">Twice-daily, fact-checked bilingual technology newspaper —</text>
+  <text x="72" y="272" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#94A3B8">researched in the cloud, delivered to Stoat. No PC. No local cron.</text>
+
+  <!-- pills -->
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600">
+    <g transform="translate(72 310)">
+      <rect width="150" height="38" rx="19" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.35"/>
+      <text x="75" y="24" text-anchor="middle" fill="#BAE6FD">Gemini Research</text>
+    </g>
+    <g transform="translate(238 310)">
+      <rect width="164" height="38" rx="19" fill="#0F172A" stroke="#818CF8" stroke-opacity="0.35"/>
+      <text x="82" y="24" text-anchor="middle" fill="#C7D2FE">Hindi + English PDF</text>
+    </g>
+    <g transform="translate(418 310)">
+      <rect width="152" height="38" rx="19" fill="#0F172A" stroke="#34D399" stroke-opacity="0.35"/>
+      <text x="76" y="24" text-anchor="middle" fill="#A7F3D0">Apps Script Core</text>
+    </g>
+    <g transform="translate(586 310)">
+      <rect width="156" height="38" rx="19" fill="#0F172A" stroke="#FBBF24" stroke-opacity="0.35"/>
+      <text x="78" y="24" text-anchor="middle" fill="#FDE68A">Stoat Delivery</text>
+    </g>
+  </g>
+</svg>
