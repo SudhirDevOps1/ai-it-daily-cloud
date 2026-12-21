@@ -20,14 +20,14 @@ Gemini Cloud Schedules subah ~09:00 AM aur raat ~09:00 PM IST par PDFs Drive fol
 3. Is project ki [Code.gs](./Code.gs) file ka **poora code** copy karke paste karo.
 4. `Ctrl + S` dabakar save karo.
 
-## Step 4: `STOAT_WEBHOOK_URL` Secret Add Karo (MANDATORY)
-> ⚠️ Webhook URL ko kabhi bhi `Code.gs` code ke andar paste mat karna.
+## Step 4: Secrets & Folder ID Add Karo (MANDATORY)
+> ⚠️ Webhook URL ya personal Folder ID ko `Code.gs` code ke andar paste mat karna.
 
 1. Left sidebar mein **Project Settings** (⚙️) open karo.
 2. Neeche scroll karke **Script Properties** section par jao.
-3. **Add script property** par click karo:
-   - **Property:** `STOAT_WEBHOOK_URL`
-   - **Value:** Apna Stoat webhook URL paste karo
+3. **Add script property** par click karke ye **2 properties** add karo:
+   - **Property 1:** `STOAT_WEBHOOK_URL` → Apna Stoat webhook URL
+   - **Property 2:** `GDRIVE_FOLDER_ID` → Apna Google Drive Folder ID (URL ke `/folders/` ke baad wala ID)
 4. **Save script properties** par click karo.
 
 ## Step 5: Pehli Baar Permission Approve & Test Run Karo
