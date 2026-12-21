@@ -4,7 +4,7 @@ This repository follows a **Zero-Secret Public Repo** policy: no Google Drive Fo
 
 Instead, GitHub Actions injects your `DRIVE_FOLDER_ID` at build time into `_site/config.json` (which is never committed to git) when deploying GitHub Pages.
 
-![Zero-Secret DevSecOps Security Flow](./images/secrets-security-flow.png)
+![Zero-Secret DevSecOps Security Flow](./images/security-architecture.png)
 
 ---
 
