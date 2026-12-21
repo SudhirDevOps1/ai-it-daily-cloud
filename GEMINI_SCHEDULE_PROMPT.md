@@ -32,7 +32,7 @@ SCHEDULE & RESEARCH WINDOW:
 
 GOOGLE DRIVE UPLOAD (MANDATORY):
 - Upload BOTH finished PDFs directly to Google Drive folder ID:
-  1FGn0AeYMg0xcTT1Q-nDNk8CzgON5pdcC
+  YOUR_GOOGLE_DRIVE_FOLDER_ID
 - Verify both exact filenames before uploading:
   - AI_IT_DAILY_YYYY-MM-DD_<EDITION>_Hindi.pdf
   - AI_IT_DAILY_YYYY-MM-DD_<EDITION>_English.pdf
@@ -69,6 +69,6 @@ MANDATORY 10-PAGE NEWSPAPER STRUCTURE (BOTH PDFs):
 
 QUALITY CHECK BEFORE UPLOADING:
 - PDF opens cleanly, A4 portrait, mobile & desktop readable, no clipped/overlapping text, missing fonts, or broken links.
-- Both Hindi and English PDFs uploaded successfully to folder 1FGn0AeYMg0xcTT1Q-nDNk8CzgON5pdcC.
+- Both Hindi and English PDFs uploaded successfully to folder YOUR_GOOGLE_DRIVE_FOLDER_ID.
 - Confirm both exact filenames and finish with a short summary (zero secrets).
 ```

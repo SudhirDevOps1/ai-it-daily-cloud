@@ -17,9 +17,11 @@
  *       and announces new PDFs to Stoat with clickable Google Drive links.
  *
  * SECURITY RULES:
- *   - NEVER hardcode any webhook URL or bot token in this file.
- *   - Store the webhook URL ONLY in:
- *       Project Settings -> Script Properties -> STOAT_WEBHOOK_URL
+ *   - NEVER hardcode any webhook URL, bot token, or personal Drive folder ID.
+ *   - Store configuration ONLY in:
+ *       Project Settings -> Script Properties:
+ *         - STOAT_WEBHOOK_URL = your Stoat webhook URL
+ *         - GDRIVE_FOLDER_ID  = your Google Drive folder ID (from folder URL)
  *   - This script automatically redacts webhook URLs/tokens from logs/errors.
  *
  * DRIVE SHARING NOTE:
@@ -38,8 +40,8 @@
  */
 
 const CONFIG = Object.freeze({
-  DRIVE_FOLDER_ID: '1FGn0AeYMg0xcTT1Q-nDNk8CzgON5pdcC',
   TIMEZONE: 'Asia/Kolkata',
+  FOLDER_PROPERTY_KEY: 'GDRIVE_FOLDER_ID',
   WEBHOOK_PROPERTY_KEY: 'STOAT_WEBHOOK_URL',
   POSTED_IDS_PROPERTY_KEY: 'POSTED_FILE_IDS',
   MAX_POSTED_IDS: 150, // Keeps Script Property safely under GAS 9 KB value limit
@@ -78,11 +80,12 @@ function checkAndPublishNight() {
  * once to Stoat.
  */
 function checkAndPublishNewEditions() {
+  const folderId = getFolderId_();
   const webhookUrl = getWebhookUrl_();
   const postedIds = loadPostedFileIds_();
   const postedSet = new Set(postedIds);
 
-  const grouped = scanAndGroupEditions_(CONFIG.DRIVE_FOLDER_ID);
+  const grouped = scanAndGroupEditions_(folderId);
   const keys = Object.keys(grouped).sort(); // Chronological: YYYY-MM-DD|Morning before Night
 
   if (keys.length === 0) {
@@ -146,13 +149,14 @@ function checkAndPublishNewEditions() {
  * in Script Properties (so scheduled tracking stays untouched).
  */
 function testLatestPdf() {
+  const folderId = getFolderId_();
   const webhookUrl = getWebhookUrl_();
-  const grouped = scanAndGroupEditions_(CONFIG.DRIVE_FOLDER_ID);
+  const grouped = scanAndGroupEditions_(folderId);
   const keys = Object.keys(grouped).sort();
 
   if (keys.length === 0) {
     throw new Error(
-      'No matching AI_IT_DAILY PDF files found in folder: ' + CONFIG.DRIVE_FOLDER_ID
+      'No matching AI_IT_DAILY PDF files found in folder: ' + folderId
     );
   }
 
@@ -188,8 +192,9 @@ function testLatestPdf() {
  * Drive File ID is already recorded as posted.
  */
 function listDrivePdfsStatus() {
+  const folderId = getFolderId_();
   const postedSet = new Set(loadPostedFileIds_());
-  const grouped = scanAndGroupEditions_(CONFIG.DRIVE_FOLDER_ID);
+  const grouped = scanAndGroupEditions_(folderId);
   const keys = Object.keys(grouped).sort();
 
   if (keys.length === 0) {
@@ -285,6 +290,24 @@ function resetPostedHistory() {
 /* ============================================================================
  * INTERNAL HELPERS (private by GAS trailing-underscore convention)
  * ========================================================================== */
+
+/**
+ * Reads GDRIVE_FOLDER_ID from Script Properties.
+ */
+function getFolderId_() {
+  const folderId = (
+    PropertiesService.getScriptProperties().getProperty(CONFIG.FOLDER_PROPERTY_KEY) || ''
+  ).trim();
+
+  if (!folderId) {
+    throw new Error(
+      'Missing Script Property "' +
+        CONFIG.FOLDER_PROPERTY_KEY +
+        '". Add your Google Drive folder ID in Project Settings -> Script Properties.'
+    );
+  }
+  return folderId;
+}
 
 /**
  * Reads STOAT_WEBHOOK_URL from Script Properties without exposing it.
