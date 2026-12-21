@@ -23,8 +23,9 @@ flowchart LR
 ## Step 1: Add `DRIVE_FOLDER_ID` in GitHub Environment (`github-pages`)
 
 1. Open your repository on GitHub: `https://github.com/SudhirDevOps1/ai-it-daily-cloud`
-2. Go to **Settings** -> **Environments** -> click **`github-pages`** (or create it if not listed).
+2. Open [GitHub Environments Settings](https://github.com/SudhirDevOps1/ai-it-daily-cloud/settings/environments) -> click **`github-pages`** (or create it if not listed).
 3. Under **Environment secrets** (or **Environment variables**), click **Add environment secret** (or **Add variable**):
+   - **Name**: `GAS_FEED_URL` -> Your deployed GAS Web App URL (`https://script.google.com/macros/s/.../exec`) for automatic live PDF filenames & links
    - **Name**: `DRIVE_FOLDER_ID`
    - **Value**: Paste your Google Drive folder ID (the string after `/folders/` in your Drive URL).
 4. *(Optional)* To pin a specific latest Hindi or English PDF directly from GitHub Env without editing `editions.json`:
@@ -47,7 +48,7 @@ If you also want to use the manual backup publisher (`.github/workflows/publish-
 
 ## Step 3: Trigger Live Deployment
 
-1. Go to **Actions** -> **Deploy GitHub Pages**.
+1. Open [Deploy GitHub Pages Workflow](https://github.com/SudhirDevOps1/ai-it-daily-cloud/actions/workflows/deploy-pages.yml).
 2. Click **Run workflow** -> **Run workflow** (on `main`).
 3. Wait ~20 seconds. The build step generates `_site/config.json` with `"configured": true` and deploys it live to GitHub Pages.
 4. Refresh your live site — the **Live Drive Folder** tab and **Open Full Drive Archive** button will now automatically connect to your Drive folder.

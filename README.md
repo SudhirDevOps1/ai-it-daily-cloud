@@ -40,6 +40,7 @@ flowchart LR
 
 | Guide | What It Covers |
 |---|---|
+| **[1-Click Quick Start & All Links](./docs/QUICK_START_LINKS.md)** | Kahan se kya milega (`Code.gs` raw link, `DRIVE_FOLDER_ID`, `STOAT_WEBHOOK_URL`, `GAS_FEED_URL`, GitHub Env) |
 | **[Ecosystem Workflow Guide](./docs/ECOSYSTEM_WORKFLOW.md)** | Full end-to-end flow of Gemini Cloud Schedules, Google Drive, GAS, Stoat, and GitHub Pages |
 | **[GitHub Env & Secrets Setup](./docs/SECRETS_AND_ENV_SETUP.md)** | How to set `DRIVE_FOLDER_ID` in GitHub Environments/Secrets so zero IDs ever touch git |
 | **[Google Apps Script Setup](./docs/GAS_SETUP.md)** | How to store `STOAT_WEBHOOK_URL` & `DRIVE_FOLDER_ID` in GAS `PropertiesService` + activate IST triggers |

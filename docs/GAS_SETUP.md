@@ -31,8 +31,8 @@ sequenceDiagram
 
 1. Open [script.google.com](https://script.google.com) signed into the Google account that owns your AI & IT DAILY Drive folder.
 2. Click **New Project** and rename it to **`AI & IT DAILY Cloud Publisher`**.
-3. Replace the default contents of `Code.gs` with the latest `Code.gs` from this repository.
-4. *(Optional)* Enable **Project Settings -> Show "appsscript.json" manifest file in editor** and paste `appsscript.json` from this repository so the timezone is locked to `Asia/Kolkata`.
+3. Open raw [`Code.gs`](https://raw.githubusercontent.com/SudhirDevOps1/ai-it-daily-cloud/main/Code.gs) (`Ctrl+A` -> `Ctrl+C`) and paste it into `Code.gs` inside Apps Script (or view it on GitHub: [Code.gs on GitHub](https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/Code.gs)).
+4. *(Optional)* Enable **Project Settings -> Show "appsscript.json" manifest file in editor** and paste raw [`appsscript.json`](https://raw.githubusercontent.com/SudhirDevOps1/ai-it-daily-cloud/main/appsscript.json) so the timezone is locked to `Asia/Kolkata`.
 5. Click **Save** (`Ctrl+S`).
 
 ---
