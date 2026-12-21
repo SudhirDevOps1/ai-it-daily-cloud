@@ -1,7 +1,11 @@
-const CACHE_NAME = 'ai-it-daily-v2';
+const CACHE_NAME = 'ai-it-daily-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './about.html',
+  './assets/styles.css',
+  './assets/app.js',
+  './assets/favicon.svg',
   './site.webmanifest',
   './brand-icon.png',
   './icon-192.png',

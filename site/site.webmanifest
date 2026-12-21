@@ -51,6 +51,13 @@
       "description": "Inspect the 100% cloud zero-secret publishing ecosystem",
       "url": "./#architecture",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Product Tour & Playground",
+      "short_name": "Product Tour",
+      "description": "Explore features, delivery rules and the Stoat message playground",
+      "url": "./about.html",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
