@@ -72,3 +72,20 @@ sequenceDiagram
 
 1. Select **`testLatestRun`** (or **`checkAndPublishNewPdfs`**) from the function dropdown and click **Run**.
 2. Open **Executions** in the left sidebar to confirm HTTP `200` delivery and verify that `POSTED_FILE_IDS` prevents duplicate posts if run a second time.
+
+---
+
+## Step 5: Enable Automatic Live PDF Filenames & Links on Your Website (`doGet` Web App)
+
+`Code.gs` includes a built-in read-only `doGet(e)` JSON feed that automatically scans your Google Drive folder (using `DRIVE_FOLDER_ID` from Script Properties) and returns every PDF's **filename, size, date, edition (Morning/Night), language (Hindi/English), inline preview link, and download link**.
+
+1. In Google Apps Script, click **Deploy -> New deployment**.
+2. Click the gear icon next to *Select type* and choose **Web app**.
+3. Set:
+   - **Description**: `AI & IT DAILY Live PDF Feed`
+   - **Execute as**: `Me`
+   - **Who has access**: `Anyone`
+4. Click **Deploy** and copy the generated **Web App URL** (`https://script.google.com/macros/s/.../exec`).
+5. Add that URL in **GitHub Settings -> Environments -> `github-pages`** as **`GAS_FEED_URL`** and re-run **Deploy GitHub Pages**.
+
+From now on, whenever a new Hindi or English PDF is uploaded to Google Drive, your website automatically fetches its real filename and link with zero manual updates!
