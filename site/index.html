@@ -1475,7 +1475,7 @@
       let loadedFromGas = false;
       if (siteConfig.gas_feed_url) {
         try {
-          const liveRes = await fetch(siteConfig.gas_feed_url, { cache: 'no-store' });
+          const liveRes = await fetch(siteConfig.gas_feed_url, { redirect: 'follow' });
           if (liveRes.ok) {
             const liveJson = await liveRes.json();
             if (liveJson && liveJson.ok && Array.isArray(liveJson.editions)) {
