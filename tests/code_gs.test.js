@@ -5,7 +5,7 @@
  * Apps Script services (DriveApp, PropertiesService, UrlFetchApp, Utilities,
  * LockService, MailApp, ScriptApp, Logger). Zero dependencies.
  *
- * Run: node --test tests/
+ * Run: node --test tests/code_gs.test.js
  */
 
 const test = require('node:test');

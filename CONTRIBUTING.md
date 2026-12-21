@@ -18,7 +18,7 @@ Run the same checks CI runs:
 ```bash
 python -m py_compile scripts/publish_to_stoat.py scripts/scan_secrets.py
 node -e "const fs=require('fs'),vm=require('vm');new vm.Script(fs.readFileSync('Code.gs','utf8'));console.log('Code.gs syntax OK')"
-node --test tests/
+node --test tests/code_gs.test.js
 python -m unittest discover -s tests -p "test_*.py" -v
 python scripts/scan_secrets.py
 ```

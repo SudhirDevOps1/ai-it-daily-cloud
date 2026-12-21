@@ -6,7 +6,7 @@
 
 ```bash
 # 1) Google Apps Script behaviour tests (23 tests)
-node --test tests/
+node --test tests/code_gs.test.js
 
 # 2) Python unit + local-HTTP tests
 python -m unittest discover -s tests -p "test_*.py" -v
@@ -82,7 +82,7 @@ Total: **23 Node behaviour tests + 20 Python tests = 43 automated tests**.
 | `py_compile` | Python syntax for publisher + scanner |
 | Python unit tests | Publisher logic and retry/validation behaviour |
 | `Code.gs` syntax + manifest JSON | Apps Script parses; manifest is valid JSON |
-| `node --test tests/` | Delivery engine behaviour |
+| `node --test tests/code_gs.test.js` | Delivery engine behaviour |
 | Dry-run formatter | Morning + Night messages render correctly |
 | `scan_secrets.py` | No real webhook URL, API key, private key, token, tracked `.env`, or personal Drive folder/file ID |
 

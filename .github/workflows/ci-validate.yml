@@ -40,7 +40,7 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('appsscript.json', 'utf8')); console.log('appsscript.json valid JSON');"
 
       - name: Run Google Apps Script behaviour tests (Node)
-        run: node --test tests/
+        run: node --test tests/code_gs.test.js
 
       - name: Dry-run message formatter (Morning & Night)
         run: |
