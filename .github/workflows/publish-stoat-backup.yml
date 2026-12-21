@@ -1,0 +1,86 @@
+name: Backup — Publish AI & IT DAILY to Stoat
+
+# Manual-only by design so it does NOT duplicate Google Apps Script (Code.gs)
+# which already handles daily ~09:20 AM & ~09:20 PM IST cloud delivery.
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Edition to publish (Morning or Night)"
+        required: true
+        type: choice
+        default: Morning
+        options:
+          - Morning
+          - Night
+      date:
+        description: "Edition date (YYYY-MM-DD, IST)"
+        required: true
+        type: string
+      hindi_url:
+        description: "Google Drive link for Hindi PDF (optional if single/legacy)"
+        required: false
+        type: string
+        default: ""
+      english_url:
+        description: "Google Drive link for English PDF (optional if single/legacy)"
+        required: false
+        type: string
+        default: ""
+      legacy_url:
+        description: "Fallback single PDF Google Drive link (optional)"
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Dry run only (preview message without posting to Stoat)"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stoat-backup-${{ inputs.date }}-${{ inputs.edition }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Publish edition announcement to Stoat
+        env:
+          STOAT_WEBHOOK_URL: ${{ secrets.STOAT_WEBHOOK_URL }}
+          STOAT_BOT_TOKEN: ${{ secrets.STOAT_BOT_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          INPUT_EDITION: ${{ inputs.edition }}
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_HINDI_URL: ${{ inputs.hindi_url }}
+          INPUT_ENGLISH_URL: ${{ inputs.english_url }}
+          INPUT_LEGACY_URL: ${{ inputs.legacy_url }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--edition "$INPUT_EDITION" --date "$INPUT_DATE")
+          if [ -n "$INPUT_HINDI_URL" ]; then
+            args+=(--hindi-url "$INPUT_HINDI_URL")
+          fi
+          if [ -n "$INPUT_ENGLISH_URL" ]; then
+            args+=(--english-url "$INPUT_ENGLISH_URL")
+          fi
+          if [ -n "$INPUT_LEGACY_URL" ]; then
+            args+=(--legacy-url "$INPUT_LEGACY_URL")
+          fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          python scripts/publish_to_stoat.py "${args[@]}"
