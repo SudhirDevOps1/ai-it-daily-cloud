@@ -615,3 +615,153 @@ function redactSecrets_(text, webhookUrl) {
   safe = safe.replace(/(x-bot-token|x-session-token|authorization)\s*[:=]\s*[^\s,;]+/gi, '$1: [REDACTED]');
   return safe;
 }
+
+/**
+ * ============================================================================
+ * LIVE READ-ONLY JSON FEED FOR GITHUB PAGES WEBSITE (ZERO-SECRET AUTO SYNC)
+ * Deploy as Web App: Execute as "Me", Who has access: "Anyone".
+ * Put the Web App URL in GitHub Environment (github-pages) as GAS_FEED_URL.
+ * ============================================================================
+ */
+function doGet(e) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const folderId = (props.getProperty('DRIVE_FOLDER_ID') || '').trim();
+    if (!folderId) {
+      return jsonOut_({
+        ok: false,
+        error: 'DRIVE_FOLDER_ID is not configured in GAS Script Properties.',
+        editions: [],
+      });
+    }
+
+    const limitParam = e && e.parameter && Number(e.parameter.limit);
+    const maxFiles = (!isNaN(limitParam) && limitParam > 0 && limitParam <= 100) ? limitParam : 50;
+
+    const folder = DriveApp.getFolderById(folderId);
+    const filesIter = folder.getFilesByType(MimeType.PDF);
+    const rawFiles = [];
+
+    while (filesIter.hasNext()) {
+      const f = filesIter.next();
+      rawFiles.push({
+        id: f.getId(),
+        name: f.getName(),
+        sizeBytes: f.getSize(),
+        created: f.getDateCreated(),
+      });
+    }
+
+    rawFiles.sort(function (a, b) {
+      return b.created.getTime() - a.created.getTime();
+    });
+
+    const grouped = {};
+    const orderedKeys = [];
+
+    rawFiles.slice(0, maxFiles).forEach(function (item) {
+      const meta = parsePdfMetadata_(item.name, item.created);
+      const groupKey = meta.date + '-' + meta.edition.toLowerCase();
+
+      if (!grouped[groupKey]) {
+        grouped[groupKey] = {
+          id: groupKey,
+          date: meta.date,
+          display_date: meta.displayDate,
+          edition: meta.edition,
+          time_ist: meta.edition === 'Morning' ? '09:00 AM IST' : '09:00 PM IST',
+          lead_headline: 'AI & IT DAILY — ' + meta.edition + ' Edition (' + meta.displayDate + ')',
+          highlights: [
+            'Auto-synced live from Google Drive cloud archive',
+            'Fact-checked Global Tech, AI, India, Bihar Special & Verified Jobs',
+          ],
+          pdfs: {},
+        };
+        orderedKeys.push(groupKey);
+      }
+
+      const langKey = meta.langKey;
+      if (!grouped[groupKey].pdfs[langKey]) {
+        grouped[groupKey].pdfs[langKey] = {
+          label: meta.langLabel,
+          filename: item.name,
+          size_kb: Math.max(1, Math.round(item.sizeBytes / 1024)),
+          drive_id: item.id,
+          view_url: 'https://drive.google.com/file/d/' + item.id + '/view?usp=sharing',
+          preview_url: 'https://drive.google.com/file/d/' + item.id + '/preview',
+          download_url: 'https://drive.google.com/uc?export=download&id=' + item.id,
+        };
+      }
+    });
+
+    const editions = orderedKeys.map(function (k) {
+      return grouped[k];
+    });
+
+    return jsonOut_({
+      ok: true,
+      source: 'google-apps-script-live-drive',
+      total_pdfs: rawFiles.length,
+      updated_at_ist: Utilities.formatDate(new Date(), 'Asia/Kolkata', "yyyy-MM-dd'T'HH:mm:ss'+05:30'"),
+      editions: editions,
+    });
+  } catch (err) {
+    return jsonOut_({
+      ok: false,
+      error: String(err && err.message ? err.message : err),
+      editions: [],
+    });
+  }
+}
+
+/**
+ * Extracts date, edition (Morning/Night), and language from PDF filename or timestamp.
+ */
+function parsePdfMetadata_(filename, createdDate) {
+  const name = String(filename || '');
+  const dateMatch = name.match(/(20\d{2}-\d{2}-\d{2})/);
+  const dateStr = dateMatch
+    ? dateMatch[1]
+    : Utilities.formatDate(createdDate, 'Asia/Kolkata', 'yyyy-MM-dd');
+
+  let displayDate = dateStr;
+  try {
+    const parts = dateStr.split('-');
+    const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    displayDate = Utilities.formatDate(dt, 'Asia/Kolkata', 'dd MMM yyyy');
+  } catch (_) {}
+
+  let edition = 'Morning';
+  if (/night|evening|pm/i.test(name)) {
+    edition = 'Night';
+  } else if (/morning|am/i.test(name)) {
+    edition = 'Morning';
+  } else {
+    const hourIst = Number(Utilities.formatDate(createdDate, 'Asia/Kolkata', 'H'));
+    edition = hourIst >= 15 ? 'Night' : 'Morning';
+  }
+
+  let langKey = 'edition';
+  let langLabel = 'Full PDF';
+  if (/hindi|hinglish/i.test(name)) {
+    langKey = 'hindi';
+    langLabel = 'Hindi PDF';
+  } else if (/english|eng/i.test(name)) {
+    langKey = 'english';
+    langLabel = 'English PDF';
+  }
+
+  return {
+    date: dateStr,
+    displayDate: displayDate,
+    edition: edition,
+    langKey: langKey,
+    langLabel: langLabel,
+  };
+}
+
+function jsonOut_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}

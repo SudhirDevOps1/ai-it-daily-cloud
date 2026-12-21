@@ -30,6 +30,7 @@ jobs:
       - name: Build static bundle with GitHub Environment config
         env:
           DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID || secrets.DRIVE_FOLDER_ID || vars.GDRIVE_FOLDER_ID || secrets.GDRIVE_FOLDER_ID }}
+          GAS_FEED_URL: ${{ vars.GAS_FEED_URL || secrets.GAS_FEED_URL }}
           LATEST_HINDI_PDF_ID: ${{ vars.LATEST_HINDI_PDF_ID || secrets.LATEST_HINDI_PDF_ID }}
           LATEST_ENGLISH_PDF_ID: ${{ vars.LATEST_ENGLISH_PDF_ID || secrets.LATEST_ENGLISH_PDF_ID }}
         run: |
@@ -39,21 +40,23 @@ jobs:
           import datetime as dt, json, os
 
           folder_id = os.environ.get("DRIVE_FOLDER_ID", "").strip()
+          gas_feed_url = os.environ.get("GAS_FEED_URL", "").strip()
           hindi_id = os.environ.get("LATEST_HINDI_PDF_ID", "").strip()
           english_id = os.environ.get("LATEST_ENGLISH_PDF_ID", "").strip()
 
           cfg = {
               "drive_folder_id": folder_id,
               "drive_folder_url": f"https://drive.google.com/drive/folders/{folder_id}" if folder_id else "",
+              "gas_feed_url": gas_feed_url,
               "latest_hindi_pdf_id": hindi_id,
               "latest_english_pdf_id": english_id,
-              "configured": bool(folder_id),
+              "configured": bool(folder_id or gas_feed_url),
               "built_at_ist": dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).isoformat(timespec="seconds"),
           }
           with open("_site/config.json", "w", encoding="utf-8") as f:
               json.dump(cfg, f, indent=2)
               f.write("\n")
-          print("Generated _site/config.json (configured=%s)" % cfg["configured"])
+          print("Generated _site/config.json (configured=%s, auto_feed=%s)" % (cfg["configured"], bool(gas_feed_url)))
           PY
 
       - name: Setup Pages
