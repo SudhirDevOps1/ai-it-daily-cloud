@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#070d19",
-  "theme_color": "#070d19",
+  "background_color": "#05090f",
+  "theme_color": "#05090f",
   "categories": ["news", "education", "productivity"],
   "icons": [
     {
@@ -53,10 +53,10 @@
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Product Tour & Playground",
-      "short_name": "Product Tour",
-      "description": "Explore features, delivery rules and the Stoat message playground",
-      "url": "./about.html",
+      "name": "Message Playground",
+      "short_name": "Playground",
+      "description": "Build the exact Stoat delivery message in your browser",
+      "url": "./#playground",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

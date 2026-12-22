@@ -19,7 +19,7 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-EC4899.svg)](./CONTRIBUTING.md)
 [![Code of Conduct](https://img.shields.io/badge/contributor%20covenant-2.1-8B5CF6.svg)](./CODE_OF_CONDUCT.md)
 
-[**Live Portal**](https://sudhirdevops1.github.io/ai-it-daily-cloud/) · [**Product Tour**](./site/about.html) · [**Quick Start**](#-quick-start) · [**Architecture**](#-architecture) · [**Docs**](#-documentation) · [**Operations**](./docs/OPERATIONS.md) · [**Testing**](./docs/TESTING.md) · [**Security**](./SECURITY.md)
+[**Live Portal & Tour**](https://sudhirdevops1.github.io/ai-it-daily-cloud/) · [**PDF Reader**](https://sudhirdevops1.github.io/ai-it-daily-cloud/#reader) · [**Playground**](https://sudhirdevops1.github.io/ai-it-daily-cloud/#playground) · [**Quick Start**](#-quick-start) · [**Architecture**](#-architecture) · [**Docs**](#-documentation) · [**Operations**](./docs/OPERATIONS.md) · [**Testing**](./docs/TESTING.md) · [**Security**](./SECURITY.md)
 
 </div>
 
@@ -39,7 +39,7 @@
 6. [The 10-page newspaper](#-the-10-page-newspaper-both-pdfs)
 7. [Verified Stoat API facts](#-verified-stoat-revolt-api-0166-facts)
 8. [Testing & quality gates](#-testing--quality-gates)
-9. [Live portal & product tour](#-live-portal--product-tour)
+9. [Live portal & product tour](#-live-portal--product-tour-one-page)
 10. [Documentation](#-documentation)
 11. [Security](#-security)
 12. [Troubleshooting](#-troubleshooting)
@@ -266,24 +266,25 @@ python scripts/scan_secrets.py
 
 ---
 
-## 🌐 Live portal & product tour
+## 🌐 Live portal & product tour (one page)
 
-`site/` is fully self-contained and deploys to GitHub Pages via [deploy-pages.yml](./.github/workflows/deploy-pages.yml).
+`site/` is fully self-contained and deploys to GitHub Pages via [deploy-pages.yml](./.github/workflows/deploy-pages.yml). The live reader portal and the product tour/playground are a **single unified page** at `site/index.html`.
 
-### Live portal (`site/index.html`)
+### Live reader portal (`#reader`)
 - **Dark-first reader portal** with light theme toggle, `T` shortcut, IST clock and next-edition countdown.
-- **Inline PDF reader + live Drive archive** — open Hindi/English PDFs inside the browser (fullscreen, Drive view, download) and browse editions from the embedded Drive folder.
+- **Inline PDF reader + live Drive archive** — open Hindi/English PDFs inside the browser (fullscreen, Drive view, download), search editions, filter Morning/Night, or switch to the embedded Drive folder view and wide reader (cinema) mode.
 - **Zero-secret runtime config** — private IDs never enter git; the deploy workflow injects `DRIVE_FOLDER_ID` / `GAS_FEED_URL` build-time into `_site/config.json`.
 - **Auto-sync feed** — fetches live PDF links from Apps Script `doGet` (`GAS_FEED_URL`), with `site/editions.json` as a static fallback maintained by [update-edition.yml](./.github/workflows/update-edition.yml).
 - **Installable PWA + SEO** — full icon suite, `site.webmanifest`, offline service worker, branded `404.html`, Open Graph/Twitter cards, `robots.txt`, `sitemap.xml` and `NewsMediaOrganization` JSON-LD.
 
-### Product tour & playground (`site/about.html`)
-- **Premium editorial design** — aurora background, floating status chips, glass surfaces, dark/light themes, wider `1200px` layout and responsive breakpoints.
-- **Complete product story** — hero, stats, 8 features, 4-step daily timeline, architecture flow, 9 delivery rules, accessible message-contract tabs, 10-page newspaper grid, setup steps, tuning constants, OAuth scope table, comparison table, audience cards, verified Stoat API facts, testing/CI terminal, v1.1 highlights, docs cards, FAQ and CTA.
+### Product tour & playground (same page)
+- **Premium editorial design** — aurora background, floating status chips, glass surfaces, cyan/indigo tokens with serif display headings, dark/light themes, wider `1200px` layout and responsive breakpoints.
+- **Complete product story** — live hero with IST status, KPI strip, 8 features, 4-step daily timeline, architecture flow + 4-stage cloud pipeline + architecture diagrams, 9 delivery rules, accessible message-contract tabs, 10-page newspaper grid, setup steps, tuning constants, OAuth scope table, comparison table, audience cards, verified Stoat API facts, testing/CI terminal, what's-new highlights, docs cards, FAQ and CTA.
 - **Interactive playground** — build the exact Stoat message (Morning/Night, full/update/legacy) in your browser; the preview mirrors `Code.gs` and `scripts/publish_to_stoat.py` and sends nothing anywhere.
+- **Delivery preview** — Morning/Night toggle in `#messages` renders the real emoji-bearing announcement format posted by `Code.gs`.
 - **Accessible** — skip link, semantic landmarks, ARIA tabs with keyboard support, focus-visible rings, reduced-motion support, print styles, `noscript` reveal fallback and JSON-LD FAQ metadata.
 
-**Live URL:** `https://sudhirdevops1.github.io/ai-it-daily-cloud/` · tour at `/about.html`.
+**Live URL:** `https://sudhirdevops1.github.io/ai-it-daily-cloud/` — old `/about.html` links redirect here (hash preserved).
 
 ---
 
@@ -362,10 +363,10 @@ More detailed incident playbooks: [docs/OPERATIONS.md](./docs/OPERATIONS.md).
 ├── tests/
 │   ├── code_gs.test.js              # 23 behaviour tests for Code.gs
 │   └── test_publish_to_stoat.py     # 20 unit + local-HTTP tests
-├── site/                            # GitHub Pages portal + product tour
-│   ├── index.html                   # Live portal: PDF reader, Drive archive, PWA
-│   ├── about.html                   # Premium product tour + interactive playground
-│   ├── assets/                      # About-page styles.css · app.js · banner.svg · favicon.svg
+├── site/                            # GitHub Pages site: portal + product tour (one page)
+│   ├── index.html                   # Unified live portal: PDF reader, tour, playground, PWA
+│   ├── about.html                   # Redirect → ./ (legacy tour URL kept alive)
+│   ├── assets/                      # styles.css · app.js · banner.svg · favicon.svg
 │   ├── 404.html · sw.js · site.webmanifest · browserconfig.xml
 │   ├── editions.json · robots.txt · sitemap.xml
 │   ├── brand icons, favicons, OG image and images/

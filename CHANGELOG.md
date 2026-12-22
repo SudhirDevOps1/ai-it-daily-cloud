@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] — 2026-12-22
+
+### Changed
+- **One unified site**: the live reader portal (`site/index.html`) and the product tour/playground (`site/about.html`) merged into a single premium page — shared `site/assets/styles.css` + `site/assets/app.js`, unified theme storage on the `aiit-theme` key (legacy `ai_it_daily_theme` migrated), and a refreshed token set (cyan/indigo accents, serif display headings, no purple).
+- `site/about.html` is now an instant redirect to `./` (query/hash preserved), so every existing tour link keeps working.
+- The portal reader markup was folded into the tour design system: search, Morning/Night filter pills, edition cards, inline PDF viewer, Drive folder tab, wide reader (cinema) mode, copy link and fullscreen — with arrow-glyph buttons replaced by inline SVG icons.
+- `#architecture` now combines the delivery flow, the 4-stage cloud pipeline and the two architecture diagram cards; the old divergent emoji-free Stoat preview was replaced by a `Code.gs`-parity delivery preview in `#messages` (the emoji message contract is preserved exactly).
+- `site/sitemap.xml` drops the redirecting `about.html` URL; `site.webmanifest` shortcut now opens `./#playground` and its colors match the new `#05090f` background; service worker cache bumped to `v4` with the architecture diagrams precached; `404.html` tour link retargeted to `./#features`.
+
+### Added
+- Live KPI strip: IST clock, next-edition countdown, daily-edition and language counters.
+- Morning/Night delivery preview toggle rendering the exact full-announcement format posted by `Code.gs`.
+- PWA install button in the unified header.
+
 ## [1.1.0] — 2026-12-22
 
 ### Added

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-it-daily-v3';
+const CACHE_NAME = 'ai-it-daily-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const CORE_ASSETS = [
   './assets/app.js',
   './assets/favicon.svg',
   './site.webmanifest',
+  './images/ecosystem-architecture.png',
+  './images/security-architecture.png',
   './brand-icon.png',
   './icon-192.png',
   './icon-512.png',
