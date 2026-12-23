@@ -690,6 +690,8 @@ function buildStoatMessage_(edition, pending) {
     lines.push('📄 PDF: ' + pending.legacy.url);
   }
 
+  lines.push('🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/');
+
   return lines.join('\n');
 }
 
@@ -714,6 +716,8 @@ function buildStoatUpdateMessage_(edition, pending) {
   if (!pending.hindi && !pending.english && pending.legacy) {
     lines.push('📄 PDF: ' + pending.legacy.url);
   }
+
+  lines.push('🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/');
 
   return lines.join('\n');
 }

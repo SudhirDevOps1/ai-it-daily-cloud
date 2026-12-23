@@ -416,6 +416,7 @@
             ? "🌍 Global Tech | 🤖 AI | 🇮🇳 India | 📍 Bihar | 💻 Developer News | 🎯 Jobs"
             : "Fresh research, AI developments, Bihar updates, verified opportunities & developer news.",
           "📄 PDF: " + legacyUrl,
+          "🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/",
         ].join("\n"),
       };
     }
@@ -458,6 +459,8 @@
 
     if (hindi) lines.push("🇮🇳 Hindi PDF: " + hindi);
     if (english) lines.push("🇬🇧 English PDF: " + english);
+
+    lines.push("🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/");
 
     return { ok: true, warnings: [], text: lines.join("\n") };
   }

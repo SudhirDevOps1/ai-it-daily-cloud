@@ -145,6 +145,8 @@ def build_message(
     if not hindi_url and not english_url and legacy_url:
         lines.append(f"📄 PDF: {legacy_url}")
 
+    lines.append("🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/")
+
     return "\n".join(lines)
 
 
