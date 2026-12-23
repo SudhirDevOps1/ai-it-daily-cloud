@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.4] – 2026-12-24
+
+### Changed
+- **Premium visual polish**: fluid `cubic-bezier` easing tokens, balanced heading wrapping, larger display type and section rhythm, pill-shaped section eyebrows, inset-highlight surfaces on cards/panels/buttons, animated press states, a fixed pointer-events-none film-grain overlay, refined scrollbars and deeper reveal motion. All motion stays on `transform`/`opacity` and respects reduced motion.
+- **OpenGraph / social cards**: new 1200×630 brand cover (`site/og-cover.png`, source `docs/og-card.html`), rewritten `og:title`/`og:description`, `twitter:*` parity, `max-image-preview:large` robots hint, refreshed sitemap `lastmod`.
+- Service worker cache bumped to `v8`.
+
 ## [1.2.3] – 2026-12-24
 
 ### Changed
