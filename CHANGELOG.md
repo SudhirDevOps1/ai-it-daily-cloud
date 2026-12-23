@@ -3,7 +3,13 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [1.2.1] — 2026-12-23
+## [1.2.2] – 2026-12-24
+
+### Fixed
+- **Live feed diagnostics**: when the GAS `doGet` feed fails or returns `ok: false` (for example a missing `DRIVE_FOLDER_ID` Script Property), the reader now shows the real error message and the `0 Editions` badge switches to `Feed error` instead of claiming the archive is connected. GAS requests bypass the HTTP cache (`cache: "no-store"`) so a fixed deployment shows up on reload.
+- Service worker cache bumped to `v6` so the updated reader script reaches returning visitors.
+
+## [1.2.1] – 2026-12-23
 
 ### Fixed
 - **Contrast & themes**: light-theme tokens (`--faint`, `--cyan`, `--emerald`, `--amber`, `--rose`, `--indigo`) and gradients darkened to meet WCAG AA; light-theme gradient buttons/badges/tabs/pills force white text; inactive pills inside the always-dark message preview keep dark-context colours; light-theme skip link uses white text; code token colours raised on dark blocks.

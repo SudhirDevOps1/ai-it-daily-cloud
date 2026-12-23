@@ -655,6 +655,7 @@
   /* ---------- Portal state & elements ---------- */
   var siteConfig = { drive_folder_id: "", drive_folder_url: "", gas_feed_url: "", configured: false };
   var manifestData = { editions: [] };
+  var liveFeedError = "";
   var currentFilter = "all";
   var searchQuery = "";
   var activePdf = null;
@@ -824,18 +825,33 @@
     });
 
     if (countEl) {
-      countEl.textContent = filtered.length + " Edition" + (filtered.length === 1 ? "" : "s");
+      if (filtered.length === 0 && liveFeedError && !q) {
+        countEl.textContent = "Feed error";
+      } else {
+        countEl.textContent = filtered.length + " Edition" + (filtered.length === 1 ? "" : "s");
+      }
     }
     listEl.innerHTML = "";
 
     var hasDrive = Boolean(siteConfig.drive_folder_id);
     var hasGas = Boolean(siteConfig.gas_feed_url);
     if (filtered.length === 0) {
-      listEl.innerHTML = q
-        ? '<p role="status">No PDFs matched your search query.</p>'
-        : hasDrive || hasGas
-          ? '<p role="status">Live Google Drive archive is connected. Any newly uploaded PDF will automatically appear here.</p>'
-          : '<p role="status">Zero credentials are stored in git. Set <code>GAS_FEED_URL</code> or <code>DRIVE_FOLDER_ID</code> in GitHub Environment <strong>github-pages</strong> to connect your live PDF archive.</p>';
+      var emptyMessage;
+      if (q) {
+        emptyMessage = '<p role="status">No PDFs matched your search query.</p>';
+      } else if (liveFeedError) {
+        emptyMessage =
+          '<p role="status">Live Google Drive feed returned an error: <code>' +
+          escapeHtml(liveFeedError.slice(0, 180)) +
+          "</code>. Check the Apps Script Script Property <code>DRIVE_FOLDER_ID</code> (or <code>GDRIVE_FOLDER_ID</code>) and redeploy the web app, then reload this page.</p>";
+      } else if (hasDrive || hasGas) {
+        emptyMessage =
+          '<p role="status">Live Google Drive archive is connected. Any newly uploaded PDF will automatically appear here.</p>';
+      } else {
+        emptyMessage =
+          '<p role="status">Zero credentials are stored in git. Set <code>GAS_FEED_URL</code> or <code>DRIVE_FOLDER_ID</code> in GitHub Environment <strong>github-pages</strong> to connect your live PDF archive.</p>';
+      }
+      listEl.innerHTML = emptyMessage;
       if (!activePdf) {
         if (hasDrive) setViewerFolder();
         else showDefaultPdfState();
@@ -1133,8 +1149,13 @@
           driveCta.rel = "noopener noreferrer";
         }
 
+        liveFeedError = "";
         var gasPromise = siteConfig.gas_feed_url
-          ? fetchJsonWithTimeout(siteConfig.gas_feed_url, { redirect: "follow" }, 12000)
+          ? fetchJsonWithTimeout(
+              siteConfig.gas_feed_url,
+              { redirect: "follow", cache: "no-store" },
+              12000
+            )
           : Promise.resolve(null);
 
         return gasPromise
@@ -1148,11 +1169,26 @@
                 total_pdfs: liveJson.total_pdfs,
               };
               loadedFromGas = true;
+              liveFeedError = "";
               if (feedStatusSub) {
                 var total = Number(liveJson.total_pdfs);
                 if (!isFinite(total) || total < 0) total = manifestData.editions.length;
                 feedStatusSub.textContent =
                   "Auto-synced live from Google Drive (" + total + " PDFs detected)";
+              }
+            } else if (siteConfig.gas_feed_url) {
+              if (liveJson && typeof liveJson === "object") {
+                var reason =
+                  typeof liveJson.error === "string" && liveJson.error.trim()
+                    ? liveJson.error.trim()
+                    : "The feed responded without an editions list.";
+                liveFeedError = reason;
+              } else {
+                liveFeedError = "The GAS web app did not respond with valid JSON.";
+              }
+              if (feedStatusSub) {
+                feedStatusSub.textContent =
+                  "Live Drive feed error: " + liveFeedError.slice(0, 140);
               }
             }
             if (loadedFromGas) return null;

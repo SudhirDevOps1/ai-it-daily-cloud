@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-it-daily-v5';
+const CACHE_NAME = 'ai-it-daily-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
