@@ -60,13 +60,42 @@
     });
   }
 
+  function hasStoredTheme() {
+    try {
+      return Boolean(
+        localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_THEME_KEY)
+      );
+    } catch (err) {
+      return true;
+    }
+  }
+
+  var themeMedia = window.matchMedia
+    ? window.matchMedia("(prefers-color-scheme: light)")
+    : null;
+  if (themeMedia) {
+    var onSchemeChange = function (event) {
+      if (hasStoredTheme()) return;
+      applyTheme(event.matches ? "light" : "dark", false);
+    };
+    if (themeMedia.addEventListener) themeMedia.addEventListener("change", onSchemeChange);
+    else if (themeMedia.addListener) themeMedia.addListener(onSchemeChange);
+  }
+
   document.addEventListener("keydown", function (event) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key !== "t" && event.key !== "T") return;
     var target = event.target;
     var tag = target && target.tagName ? target.tagName.toLowerCase() : "";
     if (tag === "input" || tag === "textarea" || tag === "select") return;
-    if (target && target.isContentEditable) return;
+    if (
+      target &&
+      (target.isContentEditable ||
+        (target.closest &&
+          target.closest("[contenteditable]:not([contenteditable='false'])")))
+    ) {
+      return;
+    }
     applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
   });
 
@@ -105,10 +134,15 @@
   var navToggle = document.querySelector("[data-nav-toggle]");
   var navLinks = document.querySelector("[data-nav-links]");
 
-  function setNav(open) {
+  function setNav(open, returnFocus) {
     if (!navToggle || !navLinks) return;
     navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    navToggle.setAttribute(
+      "aria-label",
+      open ? "Close navigation menu" : "Open navigation menu"
+    );
     navLinks.classList.toggle("is-open", open);
+    if (!open && returnFocus) navToggle.focus();
   }
 
   if (navToggle && navLinks) {
@@ -121,7 +155,24 @@
     });
 
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") setNav(false);
+      if (!navLinks.classList.contains("is-open")) return;
+      if (event.key === "Escape") {
+        setNav(false, true);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      var focusable = [navToggle].concat(
+        Array.prototype.slice.call(navLinks.querySelectorAll("a[href]"))
+      );
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
 
     document.addEventListener("click", function (event) {
@@ -231,22 +282,25 @@
     var text = (source.innerText || source.textContent || "").trim();
 
     var label = btn.querySelector("[data-copy-label]");
-    var original = label ? label.textContent : "Copy";
+    if (label && !label.hasAttribute("data-copy-original")) {
+      label.setAttribute("data-copy-original", label.textContent || "Copy");
+    }
+    function resetCopyLabel() {
+      btn.classList.remove("copied");
+      if (label) label.textContent = label.getAttribute("data-copy-original") || "Copy";
+    }
+    window.clearTimeout(btn.__copyTimer);
+    resetCopyLabel();
 
     copyText(text)
       .then(function () {
         btn.classList.add("copied");
         if (label) label.textContent = "Copied";
-        window.setTimeout(function () {
-          btn.classList.remove("copied");
-          if (label) label.textContent = original;
-        }, 1800);
+        btn.__copyTimer = window.setTimeout(resetCopyLabel, 1800);
       })
       .catch(function () {
         if (label) label.textContent = "Press Ctrl+C";
-        window.setTimeout(function () {
-          if (label) label.textContent = original;
-        }, 1800);
+        btn.__copyTimer = window.setTimeout(resetCopyLabel, 1800);
       });
   });
 
@@ -578,7 +632,25 @@
   }
 
   updateISTClock();
-  window.setInterval(updateISTClock, 1000);
+  var clockTimer = null;
+  function startClock() {
+    if (clockTimer !== null) return;
+    clockTimer = window.setInterval(updateISTClock, 1000);
+  }
+  function stopClock() {
+    if (clockTimer === null) return;
+    window.clearInterval(clockTimer);
+    clockTimer = null;
+  }
+  startClock();
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      stopClock();
+    } else {
+      updateISTClock();
+      startClock();
+    }
+  });
 
   /* ---------- Portal state & elements ---------- */
   var siteConfig = { drive_folder_id: "", drive_folder_url: "", gas_feed_url: "", configured: false };
@@ -612,37 +684,88 @@
       .replace(/'/g, "&#39;");
   }
 
+  var GUIDE_URL =
+    "https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/docs/SECRETS_AND_ENV_SETUP.md";
+
+  function setLinkState(link, href, enabled) {
+    if (!link) return;
+    if (enabled && href) {
+      link.href = href;
+      link.removeAttribute("aria-disabled");
+      link.removeAttribute("tabindex");
+      link.removeAttribute("role");
+    } else {
+      link.href = "#";
+      link.setAttribute("aria-disabled", "true");
+      link.setAttribute("tabindex", "-1");
+    }
+  }
+
+  function setViewerTabs(mode) {
+    if (tabPdf) {
+      var pdfActive = mode === "pdf";
+      tabPdf.classList.toggle("active", pdfActive);
+      tabPdf.setAttribute("aria-pressed", pdfActive ? "true" : "false");
+    }
+    if (tabFolder) {
+      var folderActive = mode === "folder";
+      tabFolder.classList.toggle("active", folderActive);
+      tabFolder.setAttribute("aria-pressed", folderActive ? "true" : "false");
+    }
+  }
+
   function showEmptyState(show) {
     if (emptyEl) emptyEl.classList.toggle("show", show);
     if (iframe) iframe.style.visibility = show ? "hidden" : "visible";
   }
 
+  function setGuideButtons() {
+    setLinkState(openBtn, GUIDE_URL, true);
+    setLinkState(dlBtn, GUIDE_URL, true);
+  }
+
+  function showDefaultPdfState() {
+    setViewerTabs("pdf");
+    if (viewerTitle) viewerTitle.textContent = "Live Newspaper Preview";
+    if (iframe) iframe.removeAttribute("src");
+    showEmptyState(true);
+    setGuideButtons();
+  }
+
+  function folderUrlValue() {
+    return (
+      siteConfig.drive_folder_url ||
+      (siteConfig.drive_folder_id
+        ? "https://drive.google.com/drive/folders/" +
+          encodeURIComponent(siteConfig.drive_folder_id)
+        : "")
+    );
+  }
+
   function setViewerPdf(pdfObj, titleLabel) {
     if (!pdfObj) return;
+    var previewUrl = pdfObj.preview_url || pdfObj.view_url || "";
+    var driveUrl = pdfObj.view_url || previewUrl;
+    var downloadUrl = pdfObj.download_url || driveUrl;
+    if (!previewUrl) return;
     activePdf = { pdfObj: pdfObj, titleLabel: titleLabel };
+    setViewerTabs("pdf");
     showEmptyState(false);
-    if (tabPdf) tabPdf.classList.add("active");
-    if (tabFolder) tabFolder.classList.remove("active");
     if (viewerTitle) viewerTitle.textContent = titleLabel;
-    if (iframe) iframe.src = pdfObj.preview_url || pdfObj.view_url || "";
-    if (openBtn) openBtn.href = pdfObj.view_url || "#";
-    if (dlBtn) dlBtn.href = pdfObj.download_url || pdfObj.view_url || "#";
+    if (iframe) iframe.src = previewUrl;
+    setLinkState(openBtn, driveUrl, Boolean(driveUrl));
+    setLinkState(dlBtn, downloadUrl, Boolean(downloadUrl));
   }
 
   function setViewerFolder() {
     var folderId = siteConfig.drive_folder_id || "";
-    var folderUrl =
-      siteConfig.drive_folder_url ||
-      (folderId ? "https://drive.google.com/drive/folders/" + encodeURIComponent(folderId) : "");
-    if (tabFolder) tabFolder.classList.add("active");
-    if (tabPdf) tabPdf.classList.remove("active");
+    var folderUrl = folderUrlValue();
+    setViewerTabs("folder");
     if (!folderId) {
       if (viewerTitle) viewerTitle.textContent = "Live Google Drive Folder (Env Not Set)";
+      if (iframe) iframe.removeAttribute("src");
       showEmptyState(true);
-      var guide =
-        "https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/docs/SECRETS_AND_ENV_SETUP.md";
-      if (openBtn) openBtn.href = guide;
-      if (dlBtn) dlBtn.href = guide;
+      setGuideButtons();
       return;
     }
     showEmptyState(false);
@@ -651,17 +774,24 @@
       iframe.src =
         "https://drive.google.com/embeddedfolderview?id=" + encodeURIComponent(folderId) + "#list";
     }
-    if (openBtn) openBtn.href = folderUrl || "#";
-    if (dlBtn) dlBtn.href = folderUrl || "#";
+    setLinkState(openBtn, folderUrl, Boolean(folderUrl));
+    setLinkState(dlBtn, folderUrl, Boolean(folderUrl));
   }
 
   if (tabPdf) {
     tabPdf.addEventListener("click", function () {
       if (activePdf) setViewerPdf(activePdf.pdfObj, activePdf.titleLabel);
-      else setViewerFolder();
+      else showDefaultPdfState();
     });
   }
   if (tabFolder) tabFolder.addEventListener("click", setViewerFolder);
+
+  [openBtn, dlBtn].forEach(function (link) {
+    if (!link) return;
+    link.addEventListener("click", function (event) {
+      if (link.getAttribute("aria-disabled") === "true") event.preventDefault();
+    });
+  });
 
   function renderEditions() {
     var listEl = document.getElementById("edition-list");
@@ -698,21 +828,40 @@
     }
     listEl.innerHTML = "";
 
+    var hasDrive = Boolean(siteConfig.drive_folder_id);
+    var hasGas = Boolean(siteConfig.gas_feed_url);
     if (filtered.length === 0) {
-      var hasDrive = Boolean(siteConfig.drive_folder_id);
-      var hasGas = Boolean(siteConfig.gas_feed_url);
       listEl.innerHTML = q
-        ? '<p>No PDFs matched your search query.</p>'
+        ? '<p role="status">No PDFs matched your search query.</p>'
         : hasDrive || hasGas
-          ? '<p>Live Google Drive archive is connected. Any newly uploaded PDF will automatically appear here.</p>'
-          : '<p>Zero credentials are stored in git. Set <code>GAS_FEED_URL</code> or <code>DRIVE_FOLDER_ID</code> in GitHub Environment <strong>github-pages</strong> to connect your live PDF archive.</p>';
-      if (!activePdf) setViewerFolder();
+          ? '<p role="status">Live Google Drive archive is connected. Any newly uploaded PDF will automatically appear here.</p>'
+          : '<p role="status">Zero credentials are stored in git. Set <code>GAS_FEED_URL</code> or <code>DRIVE_FOLDER_ID</code> in GitHub Environment <strong>github-pages</strong> to connect your live PDF archive.</p>';
+      if (!activePdf) {
+        if (hasDrive) setViewerFolder();
+        else showDefaultPdfState();
+      }
       return;
     }
 
+    var activeIndex = -1;
+    var firstPdfIndex = -1;
+    filtered.forEach(function (ed, idx) {
+      var pdfs = ed && ed.pdfs && typeof ed.pdfs === "object" ? ed.pdfs : {};
+      var pdfKeys = Object.keys(pdfs);
+      if (activeIndex === -1 && activePdf && activePdf.pdfObj) {
+        for (var i = 0; i < pdfKeys.length; i++) {
+          if (pdfs[pdfKeys[i]] === activePdf.pdfObj) {
+            activeIndex = idx;
+            break;
+          }
+        }
+      }
+      if (!activePdf && firstPdfIndex === -1 && pdfKeys.length > 0) firstPdfIndex = idx;
+    });
+
     filtered.forEach(function (ed, idx) {
       var card = document.createElement("div");
-      card.className = "ed-item" + (idx === 0 ? " active-ed" : "");
+      card.className = "ed-item" + (idx === activeIndex || idx === firstPdfIndex ? " active-ed" : "");
 
       var badgeClass = ed.edition === "Morning" ? "badge-gold" : "badge-blue";
       var pdfEntries = Object.keys(ed.pdfs || {}).map(function (key) {
@@ -784,7 +933,7 @@
         link.className = "btn btn-secondary btn-sm";
         link.href = pdf.view_url || "#";
         link.target = "_blank";
-        link.rel = "noopener";
+        link.rel = "noopener noreferrer";
         link.innerHTML = ICON_EXT + " Drive";
         link.setAttribute(
           "aria-label",
@@ -795,7 +944,7 @@
 
       listEl.appendChild(card);
 
-      if (idx === 0 && !activePdf && pdfEntries.length > 0) {
+      if (idx === firstPdfIndex && !activePdf && pdfEntries.length > 0) {
         var firstPdf = pdfEntries[0][1];
         if (firstPdf) {
           setViewerPdf(
@@ -812,12 +961,16 @@
     });
   }
 
-  document.querySelectorAll(".filter-bar .pill-btn").forEach(function (btn) {
+  var filterButtons = Array.prototype.slice.call(
+    document.querySelectorAll(".filter-bar .pill-btn")
+  );
+  filterButtons.forEach(function (btn) {
     btn.addEventListener("click", function () {
-      document.querySelectorAll(".filter-bar .pill-btn").forEach(function (b) {
-        b.classList.remove("active");
+      filterButtons.forEach(function (b) {
+        var isActive = b === btn;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-pressed", isActive ? "true" : "false");
       });
-      btn.classList.add("active");
       currentFilter = btn.getAttribute("data-filter") || "all";
       renderEditions();
     });
@@ -843,17 +996,32 @@
 
   /* ---------- Copy active PDF / folder link ---------- */
   var copyBtn = document.getElementById("viewer-copy-btn");
+  var copyBtnLabel = copyBtn ? copyBtn.querySelector("[data-viewer-copy-label]") : null;
+  var copyBtnOriginal = copyBtnLabel ? copyBtnLabel.textContent : "Copy Link";
+  var copyBtnTimer = null;
+  function flashViewerCopyLabel(text) {
+    if (!copyBtnLabel) return;
+    copyBtnLabel.textContent = text;
+    window.clearTimeout(copyBtnTimer);
+    copyBtnTimer = window.setTimeout(function () {
+      copyBtnLabel.textContent = copyBtnOriginal;
+    }, 1800);
+  }
   if (copyBtn) {
     copyBtn.addEventListener("click", function () {
+      var folderActive = tabFolder && tabFolder.classList.contains("active");
       var targetUrl =
+        (folderActive && folderUrlValue()) ||
         (activePdf && activePdf.pdfObj && activePdf.pdfObj.view_url) ||
         siteConfig.drive_folder_url ||
         window.location.href;
       copyText(targetUrl)
         .then(function () {
-          showToast("PDF link copied to clipboard.");
+          flashViewerCopyLabel("Copied");
+          showToast("Link copied to clipboard.");
         })
         .catch(function () {
+          flashViewerCopyLabel("Press Ctrl+C");
           showToast("Link ready: " + targetUrl);
         });
     });
@@ -861,82 +1029,153 @@
 
   /* ---------- Fullscreen PDF ---------- */
   var fsBtn = document.getElementById("viewer-fullscreen-btn");
+  var fsLabel = fsBtn ? fsBtn.querySelector("[data-fs-label]") : null;
   var wrap = document.querySelector(".viewer-frame-wrap");
+  function syncFullscreenState() {
+    var active = Boolean(document.fullscreenElement);
+    if (fsBtn) fsBtn.setAttribute("aria-pressed", active ? "true" : "false");
+    if (fsLabel) fsLabel.textContent = active ? "Exit Fullscreen" : "Fullscreen";
+  }
   if (fsBtn && wrap) {
     fsBtn.addEventListener("click", function () {
-      var el = wrap.requestFullscreen ? wrap : iframe;
       if (document.fullscreenElement) {
-        if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
-      } else if (el && el.requestFullscreen) {
-        el.requestFullscreen().catch(function () {});
+        if (document.exitFullscreen) {
+          var exitResult = document.exitFullscreen();
+          if (exitResult && exitResult.catch) exitResult.catch(function () {});
+        }
+        return;
+      }
+      var el = wrap.requestFullscreen
+        ? wrap
+        : iframe && iframe.requestFullscreen
+          ? iframe
+          : null;
+      if (!el) {
+        showToast("Fullscreen is not available in this browser.");
+        return;
+      }
+      var requestResult = el.requestFullscreen();
+      if (requestResult && requestResult.catch) {
+        requestResult.catch(function () {
+          showToast("Fullscreen was blocked by the browser.");
+        });
       }
     });
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    syncFullscreenState();
   }
 
   /* ---------- Boot data pipeline: config.json -> GAS feed -> editions.json ---------- */
-  function initPortal() {
-    if (!window.fetch) return;
-    fetch("./config.json", { cache: "no-store" })
+  function fetchJsonWithTimeout(url, options, timeoutMs) {
+    var opts = Object.assign({}, options || {});
+    var controller = null;
+    var timer = null;
+    if (typeof AbortController === "function") {
+      controller = new AbortController();
+      opts.signal = controller.signal;
+      timer = window.setTimeout(function () {
+        controller.abort();
+      }, timeoutMs || 8000);
+    }
+    return fetch(url, opts)
       .then(function (res) {
-        return res.ok ? res.json() : {};
+        if (!res.ok) return null;
+        return res.json().catch(function () {
+          return null;
+        });
       })
       .catch(function () {
-        return {};
+        return null;
       })
-      .then(function (cfg) {
-        siteConfig = Object.assign(siteConfig, cfg || {});
+      .then(function (data) {
+        if (timer !== null) window.clearTimeout(timer);
+        return data;
+      });
+  }
+
+  function sanitizeConfig(raw) {
+    var cfg = raw && typeof raw === "object" ? raw : {};
+    function str(value) {
+      return typeof value === "string" ? value.trim() : "";
+    }
+    var folderId = str(cfg.drive_folder_id);
+    var folderUrl = str(cfg.drive_folder_url);
+    var gasUrl = str(cfg.gas_feed_url);
+    if (folderUrl && !isHttpUrl(folderUrl)) folderUrl = "";
+    if (gasUrl && !isHttpUrl(gasUrl)) gasUrl = "";
+    return {
+      drive_folder_id: folderId,
+      drive_folder_url: folderUrl,
+      gas_feed_url: gasUrl,
+      configured: Boolean(folderId || folderUrl || gasUrl),
+    };
+  }
+
+  function initPortal() {
+    if (!window.fetch) {
+      if (feedStatusSub) {
+        feedStatusSub.textContent = "Live reader needs a browser with fetch support.";
+      }
+      manifestData = { editions: [] };
+      renderEditions();
+      showDefaultPdfState();
+      return;
+    }
+    fetchJsonWithTimeout("./config.json", { cache: "no-store" }, 6000)
+      .then(function (rawCfg) {
+        siteConfig = Object.assign(siteConfig, sanitizeConfig(rawCfg));
 
         var driveCta = document.getElementById("drive-folder-cta");
-        var folderUrl =
-          siteConfig.drive_folder_url ||
-          (siteConfig.drive_folder_id
-            ? "https://drive.google.com/drive/folders/" +
-              encodeURIComponent(siteConfig.drive_folder_id)
-            : "");
+        var folderUrl = folderUrlValue();
         if (folderUrl && driveCta) {
           driveCta.href = folderUrl;
           driveCta.target = "_blank";
-          driveCta.rel = "noopener";
+          driveCta.rel = "noopener noreferrer";
         }
 
         var gasPromise = siteConfig.gas_feed_url
-          ? fetch(siteConfig.gas_feed_url, { redirect: "follow" })
-              .then(function (res) {
-                return res.ok ? res.json() : null;
-              })
-              .catch(function () {
-                return null;
-              })
+          ? fetchJsonWithTimeout(siteConfig.gas_feed_url, { redirect: "follow" }, 12000)
           : Promise.resolve(null);
 
         return gasPromise
           .then(function (liveJson) {
             var loadedFromGas = false;
             if (liveJson && liveJson.ok && Array.isArray(liveJson.editions)) {
-              manifestData = liveJson;
+              manifestData = {
+                editions: liveJson.editions.filter(function (ed) {
+                  return ed && typeof ed === "object";
+                }),
+                total_pdfs: liveJson.total_pdfs,
+              };
               loadedFromGas = true;
               if (feedStatusSub) {
+                var total = Number(liveJson.total_pdfs);
+                if (!isFinite(total) || total < 0) total = manifestData.editions.length;
                 feedStatusSub.textContent =
-                  "Auto-synced live from Google Drive (" +
-                  (liveJson.total_pdfs || liveJson.editions.length) +
-                  " PDFs detected)";
+                  "Auto-synced live from Google Drive (" + total + " PDFs detected)";
               }
             }
             if (loadedFromGas) return null;
-            return fetch("./editions.json", { cache: "no-store" })
-              .then(function (res) {
-                return res.ok ? res.json() : { editions: [] };
-              })
-              .catch(function () {
-                return { editions: [] };
-              });
+            return fetchJsonWithTimeout("./editions.json", { cache: "no-store" }, 6000).then(
+              function (fallback) {
+                return fallback && typeof fallback === "object" ? fallback : { editions: [] };
+              }
+            );
           })
           .then(function (fallback) {
-            if (fallback) manifestData = fallback;
+            if (fallback) {
+              manifestData = {
+                editions: Array.isArray(fallback.editions) ? fallback.editions : [],
+              };
+            }
             renderEditions();
           });
       })
       .catch(function () {
+        if (feedStatusSub) {
+          feedStatusSub.textContent =
+            "Live archive is temporarily unavailable. Showing the empty state.";
+        }
         renderEditions();
       });
   }

@@ -91,7 +91,15 @@
             "name": "Where do secrets live?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The Stoat webhook URL, Drive folder ID and optional alert email live in Apps Script Script Properties. The backup publisher reads STOAT_WEBHOOK_URL from GitHub Actions Secrets. Nothing sensitive is ever committed."
+              "text": "The Stoat webhook URL, Drive folder ID and optional alert email live in Apps Script Script Properties. The backup publisher reads STOAT_WEBHOOK_URL from GitHub Actions Secrets. Nothing sensitive is ever committed, and CI runs a scanner that rejects real-looking credentials and personal Drive IDs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if the English PDF arrives after the Hindi one?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The first PDF triggers one full announcement. When the second language (or a corrected PDF) appears later, the script posts only a compact AI & IT DAILY — Update with the new link, instead of a duplicate full announcement."
             }
           },
           {
@@ -99,7 +107,31 @@
             "name": "Why Google Drive links instead of uploading the PDFs directly?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Stoat webhooks accept JSON messages but reject multipart PDF uploads (HTTP 400), and Autumn CDN uploads require a bot token (HTTP 401 without one). Clickable Drive links are the reliable path."
+              "text": "Stoat webhooks accept JSON messages but reject multipart PDF uploads (HTTP 400), and Autumn CDN uploads require a bot token (HTTP 401 without one). Clickable Drive links are the reliable path; a tested upload_pdf_to_autumn() helper is included for when you add a bot token."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use a region other than Bihar?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The regional page is just part of the Gemini prompt. Replace the Bihar section with your state, country or city and keep the rest of the 10-page structure unchanged."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens after a long outage?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Editions older than one day (IST) are skipped by the freshness gate, so the channel is never flooded with stale backfill. To publish an older edition on purpose, use the manual backup workflow with the Drive links."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I test without posting to my real channel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In Apps Script run testLatestPdf() (it does not modify posted history). For the Python publisher use --dry-run, and for GitHub Actions keep dry_run: true which previews the message in the workflow log without sending."
             }
           },
           {
@@ -229,7 +261,7 @@
             data-nav-toggle
             aria-expanded="false"
             aria-controls="nav-links"
-            aria-label="Toggle navigation menu"
+            aria-label="Open navigation menu"
           >
             <svg class="open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16" />
@@ -309,7 +341,7 @@
           <div class="hero-visual" role="group" aria-label="Preview of a delivered Stoat announcement">
             <div class="float-chip chip-top" aria-hidden="true">
               <span class="chip-dot"></span>
-              v1.2 · 43 tests passing
+              v1.2.1 · 43 tests passing
             </div>
             <div class="edition-card">
               <div class="window-bar">
@@ -409,7 +441,7 @@
       </section>
 
       <!-- ================= Live PDF Reader ================= -->
-      <section class="section" id="reader" style="padding-top: 0">
+      <section class="section section-flush" id="reader">
         <div class="container">
           <div class="section-head split reveal">
             <div>
@@ -430,16 +462,16 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>
                   Published Editions
                 </h3>
-                <span class="badge badge-blue" id="edition-count">Syncing...</span>
+                <span class="badge badge-blue" id="edition-count" role="status" aria-live="polite">Syncing...</span>
               </div>
               <div class="search-wrap">
                 <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
                 <input class="search-input" id="edition-search" type="search" placeholder="Search by date, filename, Morning/Night..." aria-label="Search editions" />
               </div>
               <div class="filter-bar" role="group" aria-label="Filter editions">
-                <button class="pill-btn active" type="button" data-filter="all">All</button>
-                <button class="pill-btn" type="button" data-filter="Morning">Morning (9 AM)</button>
-                <button class="pill-btn" type="button" data-filter="Night">Night (9 PM)</button>
+                <button class="pill-btn active" type="button" data-filter="all" aria-pressed="true">All</button>
+                <button class="pill-btn" type="button" data-filter="Morning" aria-pressed="false">Morning (9 AM)</button>
+                <button class="pill-btn" type="button" data-filter="Night" aria-pressed="false">Night (9 PM)</button>
               </div>
               <div class="edition-list" id="edition-list">
                 <div class="skeleton-card"></div>
@@ -452,8 +484,8 @@
               <div class="panel-header">
                 <h3 id="viewer-title">Live Newspaper Preview</h3>
                 <div class="viewer-tabs" role="group" aria-label="Viewer mode">
-                  <button class="pill-btn active" id="tab-pdf" type="button">Inline PDF Reader</button>
-                  <button class="pill-btn" id="tab-folder" type="button">Live Drive Folder</button>
+                  <button class="pill-btn active" id="tab-pdf" type="button" aria-pressed="true">Inline PDF Reader</button>
+                  <button class="pill-btn" id="tab-folder" type="button" aria-pressed="false">Live Drive Folder</button>
                 </div>
               </div>
               <div class="viewer-frame-wrap">
@@ -470,17 +502,17 @@
                 <div class="viewer-actions">
                   <button class="btn btn-ghost btn-sm" id="viewer-copy-btn" type="button">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
-                    Copy Link
+                    <span data-viewer-copy-label>Copy Link</span>
                   </button>
-                  <button class="btn btn-ghost btn-sm" id="viewer-fullscreen-btn" type="button">
+                  <button class="btn btn-ghost btn-sm" id="viewer-fullscreen-btn" type="button" aria-pressed="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
-                    Fullscreen
+                    <span data-fs-label>Fullscreen</span>
                   </button>
-                  <a class="btn btn-ghost btn-sm" id="viewer-open-btn" href="#" target="_blank" rel="noopener">
+                  <a class="btn btn-ghost btn-sm" id="viewer-open-btn" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" /></svg>
                     Open in Drive
                   </a>
-                  <a class="btn btn-primary btn-sm" id="viewer-download-btn" href="#" target="_blank" rel="noopener">
+                  <a class="btn btn-primary btn-sm" id="viewer-download-btn" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" /></svg>
                     Download PDF
                   </a>
@@ -710,7 +742,7 @@
             </figure>
           </div>
 
-          <div class="grid grid-2" style="margin-top: 16px">
+          <div class="grid grid-2 mt-16">
             <article class="card reveal">
               <h3>State lives in Script Properties</h3>
               <p>
@@ -732,7 +764,7 @@
             </article>
           </div>
 
-          <p style="margin-top: 18px; font-size: 0.88rem; color: var(--muted)">
+          <p class="note mt-18">
             Deep dive: <a href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a>
             — sequence diagrams, message contracts, state model, security model and design trade-offs.
           </p>
@@ -740,7 +772,7 @@
       </section>
 
       <!-- ================= Delivery rules ================= -->
-      <section class="section" id="rules" style="padding-top: 0">
+      <section class="section section-flush" id="rules">
         <div class="container">
           <div class="section-head reveal">
             <span class="section-eyebrow">Delivery rules</span>
@@ -817,7 +849,7 @@
       </section>
 
       <!-- ================= Message contracts ================= -->
-      <section class="section" id="messages" style="padding-top: 0">
+      <section class="section section-flush" id="messages">
         <div class="container">
           <div class="section-head reveal">
             <span class="section-eyebrow">Message contracts</span>
@@ -895,8 +927,8 @@ No Night PDF for 2026-12-22 was found in the Drive folder. Check the Gemini Clou
             <div class="message-preview">
               <div class="preview-meta">
                 <div class="viewer-tabs" role="group" aria-label="Morning or Night delivered message preview">
-                  <button class="pill-btn active" id="btn-morning" type="button">Morning · 09:00 AM IST</button>
-                  <button class="pill-btn" id="btn-night" type="button">Night · 09:00 PM IST</button>
+                  <button class="pill-btn active" id="btn-morning" type="button" aria-pressed="true">Morning · 09:00 AM IST</button>
+                  <button class="pill-btn" id="btn-night" type="button" aria-pressed="false">Night · 09:00 PM IST</button>
                 </div>
                 <span class="channel-tag">Delivery preview · Code.gs parity</span>
               </div>
@@ -1063,7 +1095,7 @@ Today's technology newspaper is ready in Hindi &amp; English!
             </li>
           </ol>
 
-          <div class="code-block reveal" style="margin-top: 22px">
+          <div class="code-block reveal mt-22">
             <div class="code-head">
               <span class="lang">PDF naming contract</span>
               <button class="copy-btn" type="button" data-copy="#naming-code">
@@ -1207,7 +1239,7 @@ AI_IT_DAILY_YYYY-MM-DD_Night.pdf</code></pre>
             </div>
           </div>
 
-          <div style="margin-top: 22px" class="reveal">
+          <div class="reveal mt-22">
             <div class="panel">
               <h3>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /><circle cx="8" cy="6" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="10" cy="18" r="1.5" /></svg>
@@ -1233,7 +1265,7 @@ AI_IT_DAILY_YYYY-MM-DD_Night.pdf</code></pre>
       </section>
 
       <!-- ================= Security ================= -->
-      <section class="section" id="security" style="padding-top: 0">
+      <section class="section section-flush" id="security">
         <div class="container">
           <div class="section-head reveal">
             <span class="section-eyebrow">Security model</span>
@@ -1275,7 +1307,7 @@ AI_IT_DAILY_YYYY-MM-DD_Night.pdf</code></pre>
             </article>
           </div>
 
-          <div class="panel reveal" style="margin-top: 16px">
+          <div class="panel reveal mt-16">
             <h3>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 9h8M8 13h8M8 17h4" /></svg>
               OAuth scopes declared in <code>appsscript.json</code>
@@ -1293,13 +1325,13 @@ AI_IT_DAILY_YYYY-MM-DD_Night.pdf</code></pre>
                 </tbody>
               </table>
             </div>
-            <p style="margin-top: 12px; font-size: 0.84rem; color: var(--muted)">Full policy &amp; rotation checklist: <a href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+            <p class="note mt-12">Full policy &amp; rotation checklist: <a href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/SECURITY.md">SECURITY.md</a>.</p>
           </div>
         </div>
       </section>
 
       <!-- ================= Comparison ================= -->
-      <section class="section" id="compare" style="padding-top: 0">
+      <section class="section section-flush" id="compare">
         <div class="container">
           <div class="section-head reveal">
             <span class="section-eyebrow">Comparison</span>
@@ -1333,7 +1365,7 @@ AI_IT_DAILY_YYYY-MM-DD_Night.pdf</code></pre>
       </section>
 
       <!-- ================= Audience ================= -->
-      <section class="section" id="audience" style="padding-top: 0">
+      <section class="section section-flush" id="audience">
         <div class="container">
           <div class="section-head reveal">
             <span class="section-eyebrow">Who it's for</span>
@@ -1373,7 +1405,7 @@ AI_IT_DAILY_YYYY-MM-DD_Night.pdf</code></pre>
       </section>
 
       <!-- ================= Stoat API facts ================= -->
-      <section class="section" id="api" style="padding-top: 0">
+      <section class="section section-flush" id="api">
         <div class="container">
           <div class="section-head reveal">
             <span class="section-eyebrow">Verified Stoat API facts</span>
@@ -1413,10 +1445,10 @@ AI_IT_DAILY_YYYY-MM-DD_Night.pdf</code></pre>
       </section>
 
       <!-- ================= Testing ================= -->
-      <section class="section" id="testing" style="padding-top: 0">
+      <section class="section section-flush" id="testing">
         <div class="container">
-          <div class="grid grid-2" style="align-items: center">
-            <div class="section-head reveal" style="margin-bottom: 0">
+          <div class="grid grid-2 items-center">
+            <div class="section-head reveal mb-0">
               <span class="section-eyebrow">Quality gates</span>
               <h2>Tested like production code — with zero dependencies.</h2>
               <p>
@@ -1425,11 +1457,11 @@ AI_IT_DAILY_YYYY-MM-DD_Night.pdf</code></pre>
                 as shipped. The Python suite uses stdlib <code class="inline-code">unittest</code> and a local
                 <code class="inline-code">ThreadingHTTPServer</code> — no real network calls.
               </p>
-              <p style="margin-top: 12px">
+              <p class="mt-12">
                 Every push and pull request runs syntax checks, both test suites, dry-run formatting and the
                 secret scanner in GitHub Actions.
               </p>
-              <p style="margin-top: 16px">
+              <p class="mt-16">
                 <a href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/docs/TESTING.md">Read the full testing guide →</a>
               </p>
             </div>
@@ -1457,7 +1489,7 @@ Secret hygiene check passed: 0 leaks found.</code></pre>
       </section>
 
       <!-- ================= What's new ================= -->
-      <section class="section" id="whats-new" style="padding-top: 0">
+      <section class="section section-flush" id="whats-new">
         <div class="container">
           <div class="section-head reveal">
             <span class="section-eyebrow">What's new in v1.2</span>
@@ -1531,7 +1563,7 @@ Secret hygiene check passed: 0 leaks found.</code></pre>
             </article>
           </div>
 
-          <p style="margin-top: 18px; font-size: 0.88rem; color: var(--muted)">
+          <p class="note mt-18">
             Full release notes: <a href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/CHANGELOG.md">CHANGELOG.md</a>
           </p>
         </div>
@@ -1641,7 +1673,7 @@ Secret hygiene check passed: 0 leaks found.</code></pre>
       </section>
 
       <!-- ================= FAQ ================= -->
-      <section class="section" id="faq" style="padding-top: 0">
+      <section class="section section-flush" id="faq">
         <div class="container">
           <div class="section-head center reveal">
             <span class="section-eyebrow">FAQ</span>
@@ -1723,7 +1755,7 @@ Secret hygiene check passed: 0 leaks found.</code></pre>
       </section>
 
       <!-- ================= CTA ================= -->
-      <section class="section" style="padding-top: 0">
+      <section class="section section-flush">
         <div class="container">
           <div class="cta-band reveal">
             <h2>Fork it. Add three properties. Ship tomorrow's paper.</h2>
@@ -1774,7 +1806,7 @@ Secret hygiene check passed: 0 leaks found.</code></pre>
           </div>
 
           <div class="footer-col">
-            <h4>Explore</h4>
+            <h3>Explore</h3>
             <ul>
               <li><a href="#reader">Live PDF Reader</a></li>
               <li><a href="#features">Features</a></li>
@@ -1790,7 +1822,7 @@ Secret hygiene check passed: 0 leaks found.</code></pre>
           </div>
 
           <div class="footer-col">
-            <h4>Docs</h4>
+            <h3>Docs</h3>
             <ul>
               <li><a href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a></li>
               <li><a href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/blob/main/SETUP_GUIDE.md" target="_blank" rel="noopener noreferrer">Setup guide</a></li>
@@ -1803,7 +1835,7 @@ Secret hygiene check passed: 0 leaks found.</code></pre>
           </div>
 
           <div class="footer-col">
-            <h4>Community</h4>
+            <h3>Community</h3>
             <ul>
               <li><a href="https://github.com/SudhirDevOps1/ai-it-daily-cloud" target="_blank" rel="noopener noreferrer">GitHub repository</a></li>
               <li><a href="https://github.com/SudhirDevOps1/ai-it-daily-cloud/issues" target="_blank" rel="noopener noreferrer">Issues &amp; ideas</a></li>

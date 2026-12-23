@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] — 2026-12-23
+
+### Fixed
+- **Contrast & themes**: light-theme tokens (`--faint`, `--cyan`, `--emerald`, `--amber`, `--rose`, `--indigo`) and gradients darkened to meet WCAG AA; light-theme gradient buttons/badges/tabs/pills force white text; inactive pills inside the always-dark message preview keep dark-context colours; light-theme skip link uses white text; code token colours raised on dark blocks.
+- **Accessibility**: footer column headings are real `<h3>`s; FAQ JSON-LD mirrors all 8 visible questions; filter pills, viewer tabs and playground edition buttons keep `aria-pressed` in sync; viewer Open/Download links expose `aria-disabled` until a PDF or folder exists; no heading levels are skipped; mobile menu button swaps Open/Close labels, traps focus while open and returns focus on Escape; `T` theme shortcut ignores editable ancestors.
+- **Reliability**: runtime fetches use 6–12 s `AbortController` timeouts; `config.json` and `editions.json` payloads are validated and sanitised; browsers without `fetch` get a visible fallback instead of endless skeleton cards; the IST clock pauses while the tab is hidden; theme follows OS `prefers-color-scheme` changes until the user picks one.
+- **Viewer & copy UX**: folder tab clears a stale PDF preview; fullscreen button syncs label/`aria-pressed` on `fullscreenchange` and reports blocked or unsupported fullscreen; viewer copy and message copy buttons show bounded label feedback and reset their timers on repeat clicks.
+- **Layout**: zero horizontal overflow from 320 px to 1920 px — long URLs wrap in setup steps and fact cards, grid tracks use `minmax(0, 1fr)`, headers compact at ≤420 px, decorative hero glow is clipped via `html { overflow-x: clip }`.
+- **CSS tidy-up**: duplicate responsive / motion / print blocks merged; all purple/violet references removed; print hides portal-only panels.
+
+### Changed
+- Service worker cache bumped to `v5` so existing visitors pick up the CSS/JS fixes immediately.
+
 ## [1.2.0] — 2026-12-22
 
 ### Changed
