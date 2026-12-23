@@ -220,6 +220,10 @@ test('posts one full announcement for Hindi + English and marks both IDs', () =>
   assert.match(announcements(state)[0], /Morning Edition/);
   assert.match(announcements(state)[0], /\/d\/HINDI_ID\//);
   assert.match(announcements(state)[0], /\/d\/ENGLISH_ID\//);
+  assert.match(
+    announcements(state)[0],
+    /🌐 Website: https:\/\/sudhirdevops1\.github\.io\/ai-it-daily-cloud\//
+  );
   assert.equal(summary.publishedCount, 1);
   assert.deepEqual(JSON.parse(state.props.get('POSTED_FILE_IDS')).sort(), ['ENGLISH_ID', 'HINDI_ID']);
   assert.deepEqual(JSON.parse(state.props.get('POSTED_EDITION_KEYS')), [today + '|Morning']);

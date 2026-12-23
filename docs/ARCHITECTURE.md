@@ -95,8 +95,11 @@ All lists are capped so the JSON value stays far below the Apps Script 9 KB prop
 Morning Edition | 21 Dec 2026 | 09:00 AM IST
 Today's technology newspaper is ready in Hindi & English!
 🌍 Global Tech | 🤖 AI | 🇮🇳 India | 📍 Bihar | 💻 Developer News | 🎯 Jobs
+
 🇮🇳 Hindi PDF: https://drive.google.com/file/d/<ID>/view?usp=sharing
 🇬🇧 English PDF: https://drive.google.com/file/d/<ID>/view?usp=sharing
+
+🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/
 ```
 
 **Update (PDF added after the edition was already announced):**
@@ -105,7 +108,10 @@ Today's technology newspaper is ready in Hindi & English!
 🔄 AI & IT DAILY — Update
 Morning Edition | 21 Dec 2026
 New PDF(s) added to this edition:
+
 🇬🇧 English PDF: https://drive.google.com/file/d/<ID>/view?usp=sharing
+
+🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/
 ```
 
 **Alert (delivery failure or missing edition):** starts with `⚠️ AI & IT DAILY delivery alert`, is logged with `[ALERT]`, emailed when `ALERT_EMAIL` is set, and posted to Stoat best-effort (1-hour cooldown).

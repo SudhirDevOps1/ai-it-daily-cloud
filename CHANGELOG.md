@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.3] – 2026-12-24
+
+### Changed
+- **Stoat announcement layout**: the full and update messages now separate the header, PDF links and a new `🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/` footer with blank lines, so the channel post is easier to scan (same emoji contract lines and Drive links as before). Kept in exact parity across `Code.gs`, the Python backup publisher, the site previews and the playground.
+- Service worker cache bumped to `v7`.
+
 ## [1.2.2] – 2026-12-24
 
 ### Fixed

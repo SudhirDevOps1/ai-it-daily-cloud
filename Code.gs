@@ -55,6 +55,7 @@
 
 const CONFIG = Object.freeze({
   TIMEZONE: 'Asia/Kolkata',
+  WEBSITE_URL: 'https://sudhirdevops1.github.io/ai-it-daily-cloud/',
   FOLDER_PROPERTY_KEY: 'GDRIVE_FOLDER_ID',
   WEBHOOK_PROPERTY_KEY: 'STOAT_WEBHOOK_URL',
   ALERT_EMAIL_PROPERTY_KEY: 'ALERT_EMAIL',
@@ -680,17 +681,18 @@ function buildStoatMessage_(edition, pending) {
     );
   }
 
-  if (pending.hindi) {
-    lines.push('🇮🇳 Hindi PDF: ' + pending.hindi.url);
-  }
-  if (pending.english) {
-    lines.push('🇬🇧 English PDF: ' + pending.english.url);
-  }
+  const pdfLines = [];
+  if (pending.hindi) pdfLines.push('🇮🇳 Hindi PDF: ' + pending.hindi.url);
+  if (pending.english) pdfLines.push('🇬🇧 English PDF: ' + pending.english.url);
   if (!pending.hindi && !pending.english && pending.legacy) {
-    lines.push('📄 PDF: ' + pending.legacy.url);
+    pdfLines.push('📄 PDF: ' + pending.legacy.url);
   }
-
-  lines.push('🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/');
+  if (pdfLines.length) {
+    lines.push('');
+    lines.push.apply(lines, pdfLines);
+  }
+  lines.push('');
+  lines.push('🌐 Website: ' + CONFIG.WEBSITE_URL);
 
   return lines.join('\n');
 }
@@ -711,13 +713,18 @@ function buildStoatUpdateMessage_(edition, pending) {
     'New PDF(s) added to this edition:',
   ];
 
-  if (pending.hindi) lines.push('🇮🇳 Hindi PDF: ' + pending.hindi.url);
-  if (pending.english) lines.push('🇬🇧 English PDF: ' + pending.english.url);
+  const pdfLines = [];
+  if (pending.hindi) pdfLines.push('🇮🇳 Hindi PDF: ' + pending.hindi.url);
+  if (pending.english) pdfLines.push('🇬🇧 English PDF: ' + pending.english.url);
   if (!pending.hindi && !pending.english && pending.legacy) {
-    lines.push('📄 PDF: ' + pending.legacy.url);
+    pdfLines.push('📄 PDF: ' + pending.legacy.url);
   }
-
-  lines.push('🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/');
+  if (pdfLines.length) {
+    lines.push('');
+    lines.push.apply(lines, pdfLines);
+  }
+  lines.push('');
+  lines.push('🌐 Website: ' + CONFIG.WEBSITE_URL);
 
   return lines.join('\n');
 }

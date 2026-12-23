@@ -108,6 +108,7 @@ class MessageTests(unittest.TestCase):
         self.assertIn("Hindi & English", message)
         self.assertIn("Hindi PDF: https://drive.google.com/file/d/H/view", message)
         self.assertIn("English PDF: https://drive.google.com/file/d/E/view", message)
+        self.assertIn("🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/", message)
 
     def test_night_single_language(self):
         message = pub.build_message("Night", "2026-12-21", hindi_url="https://drive.google.com/file/d/H/view")

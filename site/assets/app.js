@@ -356,6 +356,7 @@
 
   /* ---------- Stoat message formatter (mirrors Code.gs / Python) ---------- */
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var WEBSITE_URL = "https://sudhirdevops1.github.io/ai-it-daily-cloud/";
 
   function parseIsoDate(value) {
     var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec((value || "").trim());
@@ -415,8 +416,10 @@
           edition === "Morning"
             ? "🌍 Global Tech | 🤖 AI | 🇮🇳 India | 📍 Bihar | 💻 Developer News | 🎯 Jobs"
             : "Fresh research, AI developments, Bihar updates, verified opportunities & developer news.",
+          "",
           "📄 PDF: " + legacyUrl,
-          "🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/",
+          "",
+          "🌐 Website: " + WEBSITE_URL,
         ].join("\n"),
       };
     }
@@ -457,10 +460,16 @@
       }
     }
 
-    if (hindi) lines.push("🇮🇳 Hindi PDF: " + hindi);
-    if (english) lines.push("🇬🇧 English PDF: " + english);
+    var pdfLines = [];
+    if (hindi) pdfLines.push("🇮🇳 Hindi PDF: " + hindi);
+    if (english) pdfLines.push("🇬🇧 English PDF: " + english);
+    if (pdfLines.length) {
+      lines.push("");
+      lines.push.apply(lines, pdfLines);
+    }
 
-    lines.push("🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/");
+    lines.push("");
+    lines.push("🌐 Website: " + WEBSITE_URL);
 
     return { ok: true, warnings: [], text: lines.join("\n") };
   }

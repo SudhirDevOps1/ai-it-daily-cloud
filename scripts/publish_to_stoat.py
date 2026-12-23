@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Optional
 
 STOAT_AUTUMN_URL = "https://cdn.stoatusercontent.com/attachments"
+WEBSITE_URL = "https://sudhirdevops1.github.io/ai-it-daily-cloud/"
 MAX_RETRIES = 3
 RETRY_BASE_DELAY_S = 2.0
 
@@ -138,14 +139,19 @@ def build_message(
             "Fresh research, AI developments, Bihar updates, verified opportunities & developer news."
         )
 
+    pdf_lines = []
     if hindi_url:
-        lines.append(f"🇮🇳 Hindi PDF: {hindi_url}")
+        pdf_lines.append(f"🇮🇳 Hindi PDF: {hindi_url}")
     if english_url:
-        lines.append(f"🇬🇧 English PDF: {english_url}")
+        pdf_lines.append(f"🇬🇧 English PDF: {english_url}")
     if not hindi_url and not english_url and legacy_url:
-        lines.append(f"📄 PDF: {legacy_url}")
+        pdf_lines.append(f"📄 PDF: {legacy_url}")
+    if pdf_lines:
+        lines.append("")
+        lines.extend(pdf_lines)
 
-    lines.append("🌐 Website: https://sudhirdevops1.github.io/ai-it-daily-cloud/")
+    lines.append("")
+    lines.append(f"🌐 Website: {WEBSITE_URL}")
 
     return "\n".join(lines)
 
